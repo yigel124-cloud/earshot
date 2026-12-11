@@ -1,0 +1,522 @@
+{
+  "generatedBy": "test/a11y-audit.test.tsx",
+  "screens": 9,
+  "total": {
+    "controls": 73,
+    "named": 73,
+    "withRole": 73,
+    "target48": 73
+  },
+  "results": {
+    "Home": {
+      "controls": 7,
+      "named": 7,
+      "withRole": 7,
+      "target48": 7,
+      "findings": [
+        {
+          "name": "Ask a question. By voice or by typing",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Hear my portfolio. Balances and their value",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Hear a chart. Prices as sound, touch and speech",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Send SOL. Read back in full before you sign",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Contacts. Names for addresses",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Settings and about",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    },
+    "Ask": {
+      "controls": 7,
+      "named": 7,
+      "withRole": 7,
+      "target48": 7,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Ask by voice. Speak after the tap",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Or type a question",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Ask",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "What can I ask?",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        },
+        {
+          "name": "On-chain data provided by GeckoTerminal",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    },
+    "Chart": {
+      "controls": 18,
+      "named": 18,
+      "withRole": 18,
+      "target48": 18,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "SOL",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "SKR",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "JUP",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "BONK",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "WIF",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "JTO",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "24 hours",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "7 days",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Play chart. About 5 seconds of sound, then a spoken summary",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "SOL chart, point 6 of 6",
+          "role": "adjustable",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Earlier",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Later",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Is it safe?. Onchain warning signs from GeckoTerminal",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Another token",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Find",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        },
+        {
+          "name": "On-chain data provided by GeckoTerminal",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    },
+    "Portfolio": {
+      "controls": 5,
+      "named": 5,
+      "withRole": 5,
+      "target48": 5,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Read it all to me",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Get test SOL. From the devnet faucet",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Add a watched address",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    },
+    "Contacts": {
+      "controls": 5,
+      "named": 5,
+      "withRole": 5,
+      "target48": 5,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Name",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Address or .skr name",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Scan QR code",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Save contact",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        }
+      ]
+    },
+    "Scan": {
+      "controls": 2,
+      "named": 2,
+      "withRole": 2,
+      "target48": 2,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Cancel",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        }
+      ]
+    },
+    "Settings": {
+      "controls": 16,
+      "named": 16,
+      "withRole": 16,
+      "target48": 16,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "TalkBack when on",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Earshot voice",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Slower",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Normal",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Faster",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Test the voice",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "High contrast",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Standard",
+          "role": "radio",
+          "minSize": 56,
+          "problems": []
+        },
+        {
+          "name": "Verify this wallet. Signs a free message, nothing is sent",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Disconnect",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Mainnet address or .skr name",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Save watched address",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Source code",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        },
+        {
+          "name": "On-chain data provided by GeckoTerminal",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    },
+    "Send": {
+      "controls": 7,
+      "named": 7,
+      "withRole": 7,
+      "target48": 7,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Address or .skr name",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Paste",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Scan QR code",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Amount in SOL",
+          "role": "edit text",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Review. Earshot reads everything back before your wallet signs",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    },
+    "Send review": {
+      "controls": 6,
+      "named": 6,
+      "withRole": 6,
+      "target48": 6,
+      "findings": [
+        {
+          "name": "Back",
+          "role": "button",
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Confirm and sign",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Practice sign. Your wallet signs this transaction; nothing is sent",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Hear it again",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Change something",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Data provided by CoinGecko",
+          "role": "link",
+          "minSize": 48,
+          "problems": []
+        }
+      ]
+    }
+  }
+}
