@@ -2,7 +2,7 @@
 
 Two things have to exist before judges can use the app: the CoinGecko proxy, and an APK built to talk to it. Both are
 built by GitHub from this repository, so nobody needs Node, Wrangler or the Android toolchain on their own computer.
-Every step below can be done in a phone's browser.
+Every step below can be done in a phone's browser. The same steps in Chinese: [`deploy.zh-CN.md`](deploy.zh-CN.md).
 
 The rule that matters: **the CoinGecko key goes into Cloudflare's secret store and nowhere else.** Not into this
 repository, not into GitHub's settings, not into a chat, a screenshot or the video. A leaked key disqualifies the
