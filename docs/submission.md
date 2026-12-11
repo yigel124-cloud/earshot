@@ -11,7 +11,7 @@ Items marked **TODO** depend on the repo, release, video or team details.
 
 ## 1. Public GitHub repository
 
-**TODO:** `https://github.com/WaydeWan/earshot`
+https://github.com/WaydeWan/earshot
 
 ## 2. Link to your installable APK (a GitHub release works)
 
