@@ -127,6 +127,30 @@ export function tone(frequency: number, durationMs = 140, sampleRate = 22_050): 
   return encodeWav(samples, sampleRate)
 }
 
+/**
+ * A short run of notes as one sound, for Earshot's signals (lib/signals.ts). Same voice as
+ * the chart: a sine with a little second harmonic. A note with `hz` 0 is a rest.
+ */
+export function notesToWav(notes: { hz: number; ms: number }[], sampleRate = 22_050): Uint8Array {
+  const lengths = notes.map((note) => Math.round((note.ms / 1000) * sampleRate))
+  const tail = Math.round(0.04 * sampleRate)
+  const samples = new Float32Array(lengths.reduce((sum, length) => sum + length, 0) + tail)
+  const fade = Math.round(0.008 * sampleRate)
+  let offset = 0
+  notes.forEach((note, n) => {
+    const length = lengths[n]
+    if (note.hz > 0) {
+      for (let i = 0; i < length; i++) {
+        const envelope = Math.min(1, i / fade, (length - i) / fade)
+        const phase = (2 * Math.PI * note.hz * i) / sampleRate
+        samples[offset + i] = (Math.sin(phase) * 0.5 + Math.sin(2 * phase) * 0.1) * envelope
+      }
+    }
+    offset += length
+  })
+  return encodeWav(samples, sampleRate)
+}
+
 /** 16-bit PCM mono WAV. */
 export function encodeWav(samples: Float32Array, sampleRate: number): Uint8Array {
   const bytes = new Uint8Array(44 + samples.length * 2)
