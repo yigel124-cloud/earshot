@@ -2,52 +2,58 @@
   "generatedBy": "test/a11y-audit.test.tsx",
   "screens": 11,
   "total": {
-    "controls": 107,
-    "named": 107,
-    "withRole": 107,
-    "target48": 107
+    "controls": 109,
+    "named": 109,
+    "withRole": 109,
+    "target48": 109
   },
   "results": {
     "Home": {
-      "controls": 7,
-      "named": 7,
-      "withRole": 7,
-      "target48": 7,
+      "controls": 8,
+      "named": 8,
+      "withRole": 8,
+      "target48": 8,
       "findings": [
+        {
+          "name": "Hear my balance",
+          "role": "button",
+          "minSize": 48,
+          "problems": []
+        },
         {
           "name": "Wallet on devnet, ending in 9, capital W, 5, u. Balance 1.5 SOL, about $86.63. SOL is $57.75, down 5.1 percent today. Opens balances and recent activity.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Send",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Receive",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Hear a chart. Prices as sound, touch and shape",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Ask. By voice or by typing",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Settings. Voice, colours and signals",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
@@ -67,61 +73,61 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Ask by voice. Speak after the tap",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Or type a question",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Ask",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "What is my wallet worth?",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "How is SOL doing today?",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Play the SOL chart for this week",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Is BONK safe?",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Show my address",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "What can I ask?. Hear the full list",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
@@ -147,97 +153,97 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "SOL",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "SKR",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "JUP",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "BONK",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "WIF",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "JTO",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "24 hours",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "7 days",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "SOL chart, point 6 of 6",
           "role": "adjustable",
-          "minSize": 200,
+          "minSize": 220,
           "problems": []
         },
         {
           "name": "Play chart. About 5 seconds of sound, then a spoken summary",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Earlier",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Later",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Check this token. Warning signs in GeckoTerminal’s onchain data",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Another token",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Find",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
@@ -263,49 +269,49 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Read it all to me",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Recent activity. Your last 5 transactions, read out and listed",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Watch my own wallet. The address of the wallet you connected, on mainnet",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Mainnet address or .skr name",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Paste",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Watch it",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Receive. Your address, and test SOL",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
@@ -325,37 +331,37 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Copy",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Share",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Hear my address. Its first four and last four characters",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Spell every character. To read it out to someone",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Get test SOL. From the devnet faucet, to hear an arrival",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
@@ -375,31 +381,31 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Name",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Address or .skr name",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Scan QR code",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Save contact",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         }
       ]
@@ -413,111 +419,117 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Cancel",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         }
       ]
     },
     "Settings": {
-      "controls": 15,
-      "named": 15,
-      "withRole": 15,
-      "target48": 15,
+      "controls": 16,
+      "named": 16,
+      "withRole": 16,
+      "target48": 16,
       "findings": [
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "TalkBack when on",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Earshot voice",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Slower",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Normal",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Faster",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Sounds on",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Vibration only",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Test the voice",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
-          "name": "Dark, high contrast",
+          "name": "Dark",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
+          "problems": []
+        },
+        {
+          "name": "Maximum contrast",
+          "role": "radio",
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Light",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Signals guide. Every shape, sound and vibration, and how they look with different colour vision",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Contacts. Names for addresses",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
           "name": "Disconnect",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Source code",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         }
       ]
@@ -531,97 +543,97 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Up. A price went up.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Down. A price went down.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Unchanged. A price barely moved.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Done. It worked: confirmed, saved or connected.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Received. Money arrived in your wallet.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Sent. Your wallet signed and the network has it. Not confirmed yet.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Waiting. Earshot is waiting for your wallet or the network.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Check. Something to check before you go on. You can still continue.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Stop. It failed or it is blocked. Nothing will be sent.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Unknown. The data is missing. Earshot does not guess.",
           "role": "button",
-          "minSize": 64,
+          "minSize": 84,
           "problems": []
         },
         {
           "name": "Typical",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Protan",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Deutan",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Tritan",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "No colour",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         }
       ]
@@ -635,55 +647,55 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Address or .skr name",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Paste",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Scan code",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "SOL",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "US dollars",
           "role": "radio",
-          "minSize": 56,
+          "minSize": 52,
           "problems": []
         },
         {
           "name": "Amount in SOL",
           "role": "edit text",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Review. Earshot reads everything back before your wallet signs",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Contacts. Add names for addresses",
           "role": "button",
-          "minSize": 64,
+          "minSize": 76,
           "problems": []
         },
         {
@@ -703,31 +715,31 @@
         {
           "name": "Back",
           "role": "button",
-          "minSize": 52,
+          "minSize": 48,
           "problems": []
         },
         {
           "name": "Confirm and sign",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Practice sign. Your wallet signs this transaction; nothing is sent",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Hear it again",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {
           "name": "Change something",
           "role": "button",
-          "minSize": 64,
+          "minSize": 60,
           "problems": []
         },
         {

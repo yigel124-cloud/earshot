@@ -33,7 +33,18 @@
           "skipOnboarding": true
         }
       ],
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/AtkinsonHyperlegibleNext-Light.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleNext-Medium.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleMono-Medium.ttf"
+          ]
+        }
+      ],
       "expo-router",
       [
         "expo-splash-screen",

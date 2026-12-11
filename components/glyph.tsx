@@ -3,6 +3,7 @@
 // hidden from TalkBack, which reads the word.
 
 import { PixelRatio, StyleSheet, Text, View } from 'react-native'
+import { font } from '@/constants/theme'
 import type { Shape } from '@/lib/signals'
 
 interface GlyphProps {
@@ -178,6 +179,6 @@ const styles = StyleSheet.create({
   arrow: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'flex-end' },
   tray: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 0 },
   over: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  mark: { fontWeight: '900', textAlign: 'center', includeFontPadding: false },
+  mark: { fontFamily: font.semibold, textAlign: 'center', includeFontPadding: false },
   stroke: { position: 'absolute' },
 })

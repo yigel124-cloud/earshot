@@ -81,6 +81,14 @@ export function layoutBars(bars: Bar[], pad = 5): { boxes: BarBox[]; low: number
   return { boxes, low, high }
 }
 
+/**
+ * Where a bar closed, in percent of the plot height: the bottom of a body that fell, and
+ * otherwise its top. The scale beside the chart marks this level for the bar being read.
+ */
+export function closeLevel(box: BarBox): number {
+  return box.direction === 'fall' ? box.bodyTop + box.bodyHeight : box.bodyTop
+}
+
 /** The bar under a touch at `x` in a plot `width` wide. */
 export function barAt(x: number, width: number, count: number): number {
   if (!(width > 0) || count <= 0) return 0

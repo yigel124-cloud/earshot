@@ -12,8 +12,337 @@
     "colours": {
       "name": "dark",
       "background": "#000000",
+      "surface": "#131518",
+      "border": "#6F6D68",
+      "line": 1,
+      "text": "#F1EFEA",
+      "muted": "#B4B1AA",
+      "accent": "#F1EFEA",
+      "onAccent": "#000000",
+      "rise": "#85CDFE",
+      "fall": "#FD9E32",
+      "good": "#85CDFE",
+      "caution": "#FFD60A",
+      "critical": "#FF939E",
+      "onCritical": "#000000"
+    },
+    "minContrast": 7,
+    "textContrast": [
+      {
+        "pair": "text on background",
+        "byVision": {
+          "typical": 18.3,
+          "protanopia": 18.2,
+          "deuteranopia": 18.3,
+          "tritanopia": 18.2,
+          "achromatopsia": 18.3
+        },
+        "worst": 18.2
+      },
+      {
+        "pair": "text on surface",
+        "byVision": {
+          "typical": 15.9,
+          "protanopia": 15.9,
+          "deuteranopia": 15.9,
+          "tritanopia": 15.8,
+          "achromatopsia": 15.9
+        },
+        "worst": 15.8
+      },
+      {
+        "pair": "muted on background",
+        "byVision": {
+          "typical": 9.8,
+          "protanopia": 9.8,
+          "deuteranopia": 9.9,
+          "tritanopia": 9.8,
+          "achromatopsia": 9.8
+        },
+        "worst": 9.8
+      },
+      {
+        "pair": "muted on surface",
+        "byVision": {
+          "typical": 8.5,
+          "protanopia": 8.5,
+          "deuteranopia": 8.6,
+          "tritanopia": 8.5,
+          "achromatopsia": 8.5
+        },
+        "worst": 8.5
+      },
+      {
+        "pair": "onAccent on accent",
+        "byVision": {
+          "typical": 18.3,
+          "protanopia": 18.2,
+          "deuteranopia": 18.3,
+          "tritanopia": 18.2,
+          "achromatopsia": 18.3
+        },
+        "worst": 18.2
+      },
+      {
+        "pair": "onCritical on critical",
+        "byVision": {
+          "typical": 9.9,
+          "protanopia": 8.5,
+          "deuteranopia": 10.8,
+          "tritanopia": 9.2,
+          "achromatopsia": 9.9
+        },
+        "worst": 8.5
+      }
+    ],
+    "signalContrast": [
+      {
+        "pair": "accent on background",
+        "byVision": {
+          "typical": 18.3,
+          "protanopia": 18.2,
+          "deuteranopia": 18.3,
+          "tritanopia": 18.2,
+          "achromatopsia": 18.3
+        },
+        "worst": 18.2
+      },
+      {
+        "pair": "accent on surface",
+        "byVision": {
+          "typical": 15.9,
+          "protanopia": 15.9,
+          "deuteranopia": 15.9,
+          "tritanopia": 15.8,
+          "achromatopsia": 15.9
+        },
+        "worst": 15.8
+      },
+      {
+        "pair": "rise on background",
+        "byVision": {
+          "typical": 12.2,
+          "protanopia": 13.1,
+          "deuteranopia": 11.5,
+          "tritanopia": 12.3,
+          "achromatopsia": 12.2
+        },
+        "worst": 11.5
+      },
+      {
+        "pair": "rise on surface",
+        "byVision": {
+          "typical": 10.6,
+          "protanopia": 11.4,
+          "deuteranopia": 10,
+          "tritanopia": 10.6,
+          "achromatopsia": 10.6
+        },
+        "worst": 10
+      },
+      {
+        "pair": "fall on background",
+        "byVision": {
+          "typical": 10.1,
+          "protanopia": 8.7,
+          "deuteranopia": 11.1,
+          "tritanopia": 9.1,
+          "achromatopsia": 10.1
+        },
+        "worst": 8.7
+      },
+      {
+        "pair": "fall on surface",
+        "byVision": {
+          "typical": 8.8,
+          "protanopia": 7.6,
+          "deuteranopia": 9.6,
+          "tritanopia": 7.9,
+          "achromatopsia": 8.8
+        },
+        "worst": 7.6
+      },
+      {
+        "pair": "good on background",
+        "byVision": {
+          "typical": 12.2,
+          "protanopia": 13.1,
+          "deuteranopia": 11.5,
+          "tritanopia": 12.3,
+          "achromatopsia": 12.2
+        },
+        "worst": 11.5
+      },
+      {
+        "pair": "good on surface",
+        "byVision": {
+          "typical": 10.6,
+          "protanopia": 11.4,
+          "deuteranopia": 10,
+          "tritanopia": 10.6,
+          "achromatopsia": 10.6
+        },
+        "worst": 10
+      },
+      {
+        "pair": "caution on background",
+        "byVision": {
+          "typical": 14.9,
+          "protanopia": 13.9,
+          "deuteranopia": 15.5,
+          "tritanopia": 13.7,
+          "achromatopsia": 14.9
+        },
+        "worst": 13.7
+      },
+      {
+        "pair": "caution on surface",
+        "byVision": {
+          "typical": 13,
+          "protanopia": 12.1,
+          "deuteranopia": 13.5,
+          "tritanopia": 11.9,
+          "achromatopsia": 12.9
+        },
+        "worst": 11.9
+      },
+      {
+        "pair": "critical on background",
+        "byVision": {
+          "typical": 9.9,
+          "protanopia": 8.5,
+          "deuteranopia": 10.8,
+          "tritanopia": 9.2,
+          "achromatopsia": 9.9
+        },
+        "worst": 8.5
+      },
+      {
+        "pair": "critical on surface",
+        "byVision": {
+          "typical": 8.6,
+          "protanopia": 7.4,
+          "deuteranopia": 9.4,
+          "tritanopia": 8,
+          "achromatopsia": 8.6
+        },
+        "worst": 7.4
+      }
+    ],
+    "outlineContrast": {
+      "minimum": 3,
+      "lineWidth": 1,
+      "pairs": [
+        {
+          "pair": "border on background",
+          "byVision": {
+            "typical": 4.1,
+            "protanopia": 4.1,
+            "deuteranopia": 4.1,
+            "tritanopia": 4.1,
+            "achromatopsia": 4.1
+          },
+          "worst": 4.1
+        },
+        {
+          "pair": "border on surface",
+          "byVision": {
+            "typical": 3.5,
+            "protanopia": 3.5,
+            "deuteranopia": 3.5,
+            "tritanopia": 3.5,
+            "achromatopsia": 3.5
+          },
+          "worst": 3.5
+        }
+      ]
+    },
+    "signalDifference": {
+      "minimum": 12,
+      "pairs": [
+        {
+          "pair": "rise / fall",
+          "byVision": {
+            "typical": 26.3,
+            "protanopia": 24.9,
+            "deuteranopia": 24.1,
+            "tritanopia": 26.9
+          },
+          "worst": 24.1
+        },
+        {
+          "pair": "good / caution",
+          "byVision": {
+            "typical": 27.6,
+            "protanopia": 25.3,
+            "deuteranopia": 28.3,
+            "tritanopia": 19.7
+          },
+          "worst": 19.7
+        },
+        {
+          "pair": "good / critical",
+          "byVision": {
+            "typical": 21.6,
+            "protanopia": 15.1,
+            "deuteranopia": 13.5,
+            "tritanopia": 27
+          },
+          "worst": 13.5
+        },
+        {
+          "pair": "caution / critical",
+          "byVision": {
+            "typical": 23,
+            "protanopia": 21.9,
+            "deuteranopia": 17.5,
+            "tritanopia": 13.5
+          },
+          "worst": 13.5
+        }
+      ]
+    },
+    "signalDifferenceWithoutColour": {
+      "note": "Not a pass or fail: without colour, signals are told apart by shape and word.",
+      "pairs": [
+        {
+          "pair": "rise / fall",
+          "byVision": {
+            "achromatopsia": 5.4
+          },
+          "worst": 5.4
+        },
+        {
+          "pair": "good / caution",
+          "byVision": {
+            "achromatopsia": 6.2
+          },
+          "worst": 6.2
+        },
+        {
+          "pair": "good / critical",
+          "byVision": {
+            "achromatopsia": 6
+          },
+          "worst": 6
+        },
+        {
+          "pair": "caution / critical",
+          "byVision": {
+            "achromatopsia": 12.2
+          },
+          "worst": 12.2
+        }
+      ]
+    }
+  },
+  "contrast": {
+    "colours": {
+      "name": "contrast",
+      "background": "#000000",
       "surface": "#14171A",
       "border": "#FFFFFF",
+      "line": 2,
       "text": "#FFFFFF",
       "muted": "#E3E6EA",
       "accent": "#FFD60A",
@@ -226,30 +555,36 @@
           "achromatopsia": 8.5
         },
         "worst": 7.3
-      },
-      {
-        "pair": "border on background",
-        "byVision": {
-          "typical": 21,
-          "protanopia": 21,
-          "deuteranopia": 21,
-          "tritanopia": 21,
-          "achromatopsia": 21
-        },
-        "worst": 21
-      },
-      {
-        "pair": "border on surface",
-        "byVision": {
-          "typical": 18,
-          "protanopia": 17.9,
-          "deuteranopia": 18.1,
-          "tritanopia": 17.9,
-          "achromatopsia": 17.9
-        },
-        "worst": 17.9
       }
     ],
+    "outlineContrast": {
+      "minimum": 7,
+      "lineWidth": 2,
+      "pairs": [
+        {
+          "pair": "border on background",
+          "byVision": {
+            "typical": 21,
+            "protanopia": 21,
+            "deuteranopia": 21,
+            "tritanopia": 21,
+            "achromatopsia": 21
+          },
+          "worst": 21
+        },
+        {
+          "pair": "border on surface",
+          "byVision": {
+            "typical": 18,
+            "protanopia": 17.9,
+            "deuteranopia": 18.1,
+            "tritanopia": 17.9,
+            "achromatopsia": 17.9
+          },
+          "worst": 17.9
+        }
+      ]
+    },
     "signalDifference": {
       "minimum": 12,
       "pairs": [
@@ -334,10 +669,11 @@
       "name": "light",
       "background": "#F5F6F8",
       "surface": "#FFFFFF",
-      "border": "#1F2937",
+      "border": "#767C86",
+      "line": 1,
       "text": "#0B0F19",
       "muted": "#374151",
-      "accent": "#0B57D0",
+      "accent": "#0B0F19",
       "onAccent": "#FFFFFF",
       "rise": "#0B57D0",
       "fall": "#A14F0C",
@@ -395,13 +731,13 @@
       {
         "pair": "onAccent on accent",
         "byVision": {
-          "typical": 6.4,
-          "protanopia": 5.3,
-          "deuteranopia": 6.5,
-          "tritanopia": 5.3,
-          "achromatopsia": 6.4
+          "typical": 19.2,
+          "protanopia": 19,
+          "deuteranopia": 19.2,
+          "tritanopia": 19.1,
+          "achromatopsia": 19.2
         },
-        "worst": 5.3
+        "worst": 19
       },
       {
         "pair": "onCritical on critical",
@@ -419,24 +755,24 @@
       {
         "pair": "accent on background",
         "byVision": {
-          "typical": 5.9,
-          "protanopia": 4.9,
-          "deuteranopia": 6,
-          "tritanopia": 4.9,
-          "achromatopsia": 5.9
+          "typical": 17.7,
+          "protanopia": 17.6,
+          "deuteranopia": 17.7,
+          "tritanopia": 17.6,
+          "achromatopsia": 17.7
         },
-        "worst": 4.9
+        "worst": 17.6
       },
       {
         "pair": "accent on surface",
         "byVision": {
-          "typical": 6.4,
-          "protanopia": 5.3,
-          "deuteranopia": 6.5,
-          "tritanopia": 5.3,
-          "achromatopsia": 6.4
+          "typical": 19.2,
+          "protanopia": 19,
+          "deuteranopia": 19.2,
+          "tritanopia": 19.1,
+          "achromatopsia": 19.2
         },
-        "worst": 5.3
+        "worst": 19
       },
       {
         "pair": "rise on background",
@@ -547,30 +883,36 @@
           "achromatopsia": 10.9
         },
         "worst": 9.6
-      },
-      {
-        "pair": "border on background",
-        "byVision": {
-          "typical": 13.6,
-          "protanopia": 13.3,
-          "deuteranopia": 13.8,
-          "tritanopia": 13.5,
-          "achromatopsia": 13.6
-        },
-        "worst": 13.3
-      },
-      {
-        "pair": "border on surface",
-        "byVision": {
-          "typical": 14.7,
-          "protanopia": 14.4,
-          "deuteranopia": 14.9,
-          "tritanopia": 14.6,
-          "achromatopsia": 14.7
-        },
-        "worst": 14.4
       }
     ],
+    "outlineContrast": {
+      "minimum": 3,
+      "lineWidth": 1,
+      "pairs": [
+        {
+          "pair": "border on background",
+          "byVision": {
+            "typical": 3.9,
+            "protanopia": 3.8,
+            "deuteranopia": 3.9,
+            "tritanopia": 3.9,
+            "achromatopsia": 3.9
+          },
+          "worst": 3.8
+        },
+        {
+          "pair": "border on surface",
+          "byVision": {
+            "typical": 4.2,
+            "protanopia": 4.2,
+            "deuteranopia": 4.2,
+            "tritanopia": 4.2,
+            "achromatopsia": 4.2
+          },
+          "worst": 4.2
+        }
+      ]
+    },
     "signalDifference": {
       "minimum": 12,
       "pairs": [

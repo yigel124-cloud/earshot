@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Candle } from '@/lib/chart'
-import { barAt, barOfCandle, directionOf, groupCandles, layoutBars } from '@/lib/chart-view'
+import { barAt, barOfCandle, closeLevel, directionOf, groupCandles, layoutBars } from '@/lib/chart-view'
 
 function candle(t: number, o: number, h: number, l: number, c: number): Candle {
   return { t, o, h, l, c }
@@ -70,5 +70,20 @@ describe('touch and cursor', () => {
     expect(barOfCandle(47, bars)).toBe(23)
     expect(barOfCandle(21, bars)).toBe(10)
     expect(barOfCandle(999, bars)).toBe(23)
+  })
+})
+
+describe('closeLevel', () => {
+  it('is the bottom of a body that fell and the top of any other', () => {
+    // High 20, low 10: every price sits between 5 and 95 percent of the plot, top to bottom.
+    const { boxes } = layoutBars([
+      { o: 12, h: 20, l: 10, c: 18, t: 1, from: 0, to: 0 },
+      { o: 18, h: 19, l: 11, c: 12, t: 2, from: 1, to: 1 },
+      { o: 15, h: 16, l: 14, c: 15, t: 3, from: 2, to: 2 },
+    ])
+    const at = (price: number) => 5 + ((20 - price) / 10) * 90
+    expect(closeLevel(boxes[0])).toBeCloseTo(at(18))
+    expect(closeLevel(boxes[1])).toBeCloseTo(at(12))
+    expect(closeLevel(boxes[2])).toBeCloseTo(at(15))
   })
 })

@@ -8,19 +8,24 @@ import {
   Attribution,
   BigButton,
   Body,
-  Card,
+  Caption,
   Delta,
   Field,
   Half,
   Heading,
+  List,
+  ListItem,
+  Mono,
+  NavRow,
   Notice,
   Row,
   Said,
   Screen,
+  Spread,
   useTheme,
 } from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
-import { type as sizes } from '@/constants/theme'
+import { font, type as sizes } from '@/constants/theme'
 import { isSolanaAddress, shortAddress, spokenAddressEnd } from '@/lib/address'
 import { describeActivity, type ActivityLine } from '@/lib/answer'
 import { DataError, getWalletBalances } from '@/lib/coingecko'
@@ -131,21 +136,27 @@ export default function PortfolioScreen() {
       <Heading>Devnet wallet</Heading>
       {account ? (
         <>
-          <Card
-            label={`SOL: ${sol !== null ? `${formatAmount(sol)} SOL` : 'loading'}${solUsd !== null ? `, worth ${formatUsd(solUsd)}` : ''}${solChange !== null ? `, SOL price ${spokenChange(solChange)} today` : ''}`}
-          >
-            <Text style={[styles.symbol, { color: theme.text }]}>SOL</Text>
-            <Text style={[styles.amount, { color: theme.text }]}>
-              {sol !== null ? `${formatAmount(sol)} SOL` : 'Loading…'}
-              {solUsd !== null ? ` · ${formatUsd(solUsd)}` : ''}
-            </Text>
-            {price.data ? (
-              <View style={styles.priceRow}>
-                <Text style={[styles.caption, { color: theme.muted }]}>Price {formatUsd(price.data.usd)}</Text>
-                <Delta pct={solChange} suffix=" today" />
-              </View>
-            ) : null}
-          </Card>
+          <List>
+            <ListItem
+              label={`SOL: ${sol !== null ? `${formatAmount(sol)} SOL` : 'loading'}${solUsd !== null ? `, worth ${formatUsd(solUsd)}` : ''}${solChange !== null ? `, SOL price ${spokenChange(solChange)} today` : ''}`}
+            >
+              <Spread>
+                <Text style={[styles.symbol, { color: theme.text }]}>SOL</Text>
+                <Text style={[styles.value, { color: theme.text }]}>
+                  {solUsd !== null ? formatUsd(solUsd) : sol !== null ? `${formatAmount(sol)} SOL` : 'Loading…'}
+                </Text>
+              </Spread>
+              <Spread>
+                <Caption>
+                  {sol !== null && solUsd !== null ? `${formatAmount(sol)} SOL` : ''}
+                  {price.data
+                    ? `${sol !== null && solUsd !== null ? ' at ' : 'Price '}${formatUsd(price.data.usd)}`
+                    : ''}
+                </Caption>
+                {price.data ? <Delta pct={solChange} suffix=" today" /> : null}
+              </Spread>
+            </ListItem>
+          </List>
           <Body muted>Devnet SOL is test money. Its value uses the live SOL price from CoinGecko.</Body>
           <BigButton
             label="Recent activity"
@@ -172,31 +183,38 @@ export default function PortfolioScreen() {
           ) : null}
           {watch.data ? (
             <>
-              <Card
-                label={`Wallet ${spokenAddressEnd(settings.watchAddress)}: about ${formatUsd(watch.data.totalUsd)} in ${plural(watch.data.tokenCount, 'token')}`}
+              <View
+                accessible
+                accessibilityLabel={`Wallet ${spokenAddressEnd(settings.watchAddress)}: about ${formatUsd(watch.data.totalUsd)} in ${plural(watch.data.tokenCount, 'token')}`}
               >
-                <Text style={[styles.caption, { color: theme.muted }]}>
-                  Wallet {shortAddress(settings.watchAddress)} · mainnet, read only
-                </Text>
+                <Caption>Mainnet, read only</Caption>
+                <Mono style={styles.watched}>{shortAddress(settings.watchAddress)}</Mono>
                 <Text style={[styles.total, { color: theme.text }]}>{formatUsd(watch.data.totalUsd)}</Text>
-                <Text style={[styles.caption, { color: theme.muted }]}>{plural(watch.data.tokenCount, 'token')}</Text>
-              </Card>
-              {watch.data.holdings.slice(0, 20).map((holding) => (
-                <Card
-                  key={`${holding.mint}-${holding.symbol}`}
-                  label={`${holding.symbol}, ${holding.name}: ${formatAmount(holding.amount, 4)}${holding.valueUsd !== null ? `, worth ${formatUsd(holding.valueUsd)}` : ', no price'}${holding.change24h !== null ? `, price ${spokenChange(holding.change24h)} today` : ''}`}
-                >
-                  <Text style={[styles.amount, { color: theme.text }]}>
-                    {holding.symbol} · {holding.valueUsd !== null ? formatUsd(holding.valueUsd) : 'no price'}
-                  </Text>
-                  <View style={styles.priceRow}>
-                    <Text style={[styles.caption, { color: theme.muted }]}>
-                      {formatAmount(holding.amount, 4)} {holding.symbol}
-                    </Text>
-                    <Delta pct={holding.change24h} suffix=" today" />
-                  </View>
-                </Card>
-              ))}
+                <Caption>in {plural(watch.data.tokenCount, 'token')}</Caption>
+              </View>
+              {watch.data.holdings.length ? (
+                <List>
+                  {watch.data.holdings.slice(0, 20).map((holding) => (
+                    <ListItem
+                      key={`${holding.mint}-${holding.symbol}`}
+                      label={`${holding.symbol}, ${holding.name}: ${formatAmount(holding.amount, 4)}${holding.valueUsd !== null ? `, worth ${formatUsd(holding.valueUsd)}` : ', no price'}${holding.change24h !== null ? `, price ${spokenChange(holding.change24h)} today` : ''}`}
+                    >
+                      <Spread>
+                        <Text style={[styles.symbol, { color: theme.text }]}>{holding.symbol}</Text>
+                        <Text style={[styles.value, { color: theme.text }]}>
+                          {holding.valueUsd !== null ? formatUsd(holding.valueUsd) : 'No price'}
+                        </Text>
+                      </Spread>
+                      <Spread>
+                        <Caption>
+                          {formatAmount(holding.amount, 4)} {holding.symbol}
+                        </Caption>
+                        <Delta pct={holding.change24h} suffix=" today" />
+                      </Spread>
+                    </ListItem>
+                  ))}
+                </List>
+              ) : null}
             </>
           ) : null}
           <BigButton label="Watch a different wallet" onPress={() => setEditingWatch(true)} />
@@ -254,16 +272,29 @@ export default function PortfolioScreen() {
       ) : null}
 
       {account ? (
-        <BigButton label="Receive" detail="Your address, and test SOL" onPress={() => router.push('/receive')} />
+        <List>
+          <NavRow label="Receive" detail="Your address, and test SOL" onPress={() => router.push('/receive')} />
+        </List>
       ) : null}
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  symbol: { fontSize: 22, fontWeight: '800' },
-  amount: { fontSize: sizes.body, fontWeight: '800' },
-  total: { fontSize: 32, fontWeight: '800' },
-  caption: { fontSize: sizes.small, fontWeight: '600' },
-  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14, rowGap: 4 },
+  symbol: { fontFamily: font.semibold, fontSize: sizes.button, lineHeight: sizes.button * 1.3 },
+  value: {
+    fontFamily: font.medium,
+    fontSize: sizes.button,
+    lineHeight: sizes.button * 1.3,
+    fontVariant: ['tabular-nums'],
+  },
+  watched: { fontSize: sizes.small, lineHeight: sizes.small * 1.4 },
+  total: {
+    fontFamily: font.light,
+    fontSize: 40,
+    lineHeight: 46,
+    letterSpacing: -0.8,
+    fontVariant: ['tabular-nums'],
+    marginTop: 6,
+  },
 })

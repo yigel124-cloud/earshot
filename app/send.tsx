@@ -14,6 +14,8 @@ import {
   Half,
   Heading,
   Line,
+  List,
+  NavRow,
   Notice,
   Row,
   Said,
@@ -466,7 +468,9 @@ export default function SendScreen() {
         testID="send-review"
       />
       <Said text={said} />
-      <BigButton label="Contacts" detail="Add names for addresses" onPress={() => router.push('/contacts')} />
+      <List>
+        <NavRow label="Contacts" detail="Add names for addresses" onPress={() => router.push('/contacts')} />
+      </List>
     </Screen>
   )
 }

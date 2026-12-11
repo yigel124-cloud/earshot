@@ -8,12 +8,12 @@ import { StoreProvider, useStore } from '@/lib/store'
 
 function ThemedStack() {
   const { settings } = useStore()
-  const theme = settings.highContrast ? palettes.dark : palettes.light
+  const theme = palettes[settings.theme] ?? palettes.dark
   return (
     <>
       <ArrivalWatcher />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }} />
-      <StatusBar style={settings.highContrast ? 'light' : 'dark'} />
+      <StatusBar style={theme.name === 'light' ? 'dark' : 'light'} />
     </>
   )
 }

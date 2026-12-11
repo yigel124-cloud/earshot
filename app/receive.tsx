@@ -8,8 +8,22 @@ import { useState } from 'react'
 import { Share, StyleSheet, Text } from 'react-native'
 import { QrCode } from '@/components/qr-code'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Attribution, BigButton, Body, Card, Half, Heading, Notice, Row, Said, Screen, useTheme } from '@/components/ui'
+import {
+  Attribution,
+  BigButton,
+  Body,
+  Card,
+  Half,
+  Heading,
+  Mono,
+  Notice,
+  Row,
+  Said,
+  Screen,
+  useTheme,
+} from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
+import { font } from '@/constants/theme'
 import { spell, spokenAddress } from '@/lib/address'
 import { getTestSol } from '@/lib/faucet'
 import { announce } from '@/lib/feedback'
@@ -82,9 +96,9 @@ export default function ReceiveScreen() {
 
       <Card label={spoken}>
         {name ? <Text style={[styles.name, { color: theme.text }]}>{name}</Text> : null}
-        <Text style={[styles.address, { color: theme.text }]} selectable>
+        <Mono style={styles.address} selectable>
           {groupAddress(owner)}
-        </Text>
+        </Mono>
       </Card>
 
       <Row>
@@ -148,6 +162,6 @@ export default function ReceiveScreen() {
 }
 
 const styles = StyleSheet.create({
-  name: { fontSize: 24, fontWeight: '800' },
-  address: { fontSize: 22, fontWeight: '700', lineHeight: 34, letterSpacing: 1 },
+  name: { fontFamily: font.semibold, fontSize: 24 },
+  address: { fontSize: 22, lineHeight: 34, letterSpacing: 0.5 },
 })

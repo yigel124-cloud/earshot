@@ -1,11 +1,13 @@
-// Colour audit of both palettes, for people who see colour differently or not at all.
+// Colour audit of all three palettes, for people who see colour differently or not at all.
 //
 // For typical vision and for simulated protanopia, deuteranopia, tritanopia and achromatopsia
 // (lib/colour.ts) it checks that:
 //
-//   - every text pair meets its WCAG contrast level (AAA, 7:1, in the dark palette; AA, 4.5:1,
-//     in the light one), so nothing becomes unreadable when a colour darkens for someone;
+//   - every text pair meets its WCAG contrast level (AAA, 7:1, in the two dark palettes; AA,
+//     4.5:1, in the light one), so nothing becomes unreadable when a colour darkens for someone;
 //   - every signal colour keeps at least that contrast against the surfaces it is drawn on;
+//   - every outline and rule keeps 3:1 against what it is drawn on, the WCAG level for the
+//     edges of controls, and 7:1 in the maximum-contrast palette;
 //   - signal colours that can appear in the same place stay clearly apart for every kind of
 //     dichromacy: at least 12 in OKLab distance, about six just-noticeable differences.
 //
@@ -17,11 +19,11 @@
 
 import { writeFileSync } from 'node:fs'
 import { afterAll, describe, expect, it } from 'vitest'
-import { palettes, SIGNAL_PAIRS, type Palette } from '@/constants/theme'
+import { palettes, SIGNAL_PAIRS, type ColourName, type Palette } from '@/constants/theme'
 import { contrastFor, differenceFor, VISIONS, type Vision } from '@/lib/colour'
 import { SIGNAL_ORDER, SIGNALS } from '@/lib/signals'
 
-const TEXT_PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
+const TEXT_PAIRS: readonly (readonly [ColourName, ColourName])[] = [
   ['text', 'background'],
   ['text', 'surface'],
   ['muted', 'background'],
@@ -29,8 +31,11 @@ const TEXT_PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
   ['onAccent', 'accent'],
   ['onCritical', 'critical'],
 ]
-const SIGNAL_COLOURS: (keyof Palette)[] = ['accent', 'rise', 'fall', 'good', 'caution', 'critical', 'border']
-const SURFACES: (keyof Palette)[] = ['background', 'surface']
+const SIGNAL_COLOURS: ColourName[] = ['accent', 'rise', 'fall', 'good', 'caution', 'critical']
+const SURFACES: ColourName[] = ['background', 'surface']
+const OUTLINE_PAIRS: readonly (readonly [ColourName, ColourName])[] = SURFACES.map(
+  (surface) => ['border', surface] as const,
+)
 const DICHROMACIES: Vision[] = ['typical', 'protanopia', 'deuteranopia', 'tritanopia']
 const MIN_DIFFERENCE = 12
 
@@ -44,7 +49,7 @@ interface Row {
 
 function measure(
   palette: Palette,
-  pairs: readonly (readonly [keyof Palette, keyof Palette])[],
+  pairs: readonly (readonly [ColourName, ColourName])[],
   fn: (a: string, b: string, vision: Vision) => number,
   visions: Vision[],
 ): Row[] {
@@ -62,7 +67,8 @@ const report: Record<string, unknown> = {}
 const allVisions = VISIONS.map((vision) => vision.id)
 
 describe.each(Object.values(palettes))('$name palette', (palette) => {
-  const minContrast = palette.name === 'dark' ? 7 : 4.5
+  const minContrast = palette.name === 'light' ? 4.5 : 7
+  const minOutline = palette.name === 'contrast' ? 7 : 3
   const text = measure(palette, TEXT_PAIRS, contrastFor, allVisions)
   const signals = measure(
     palette,
@@ -70,6 +76,7 @@ describe.each(Object.values(palettes))('$name palette', (palette) => {
     contrastFor,
     allVisions,
   )
+  const outlines = measure(palette, OUTLINE_PAIRS, contrastFor, allVisions)
   const pairs = measure(palette, SIGNAL_PAIRS, differenceFor, DICHROMACIES)
   const greyscale = measure(palette, SIGNAL_PAIRS, differenceFor, ['achromatopsia'])
   report[palette.name] = {
@@ -77,6 +84,7 @@ describe.each(Object.values(palettes))('$name palette', (palette) => {
     minContrast,
     textContrast: text,
     signalContrast: signals,
+    outlineContrast: { minimum: minOutline, lineWidth: palette.line, pairs: outlines },
     signalDifference: { minimum: MIN_DIFFERENCE, pairs },
     signalDifferenceWithoutColour: {
       note: 'Not a pass or fail: without colour, signals are told apart by shape and word.',
@@ -90,6 +98,10 @@ describe.each(Object.values(palettes))('$name palette', (palette) => {
 
   it(`keeps every signal colour at ${minContrast}:1 or better against the surfaces it is drawn on`, () => {
     expect(signals.filter((row) => row.worst < minContrast)).toEqual([])
+  })
+
+  it(`keeps every outline and rule at ${minOutline}:1 or better against what it is drawn on`, () => {
+    expect(outlines.filter((row) => row.worst < minOutline)).toEqual([])
   })
 
   it('keeps signal colours that share a place apart for typical vision and every dichromacy', () => {

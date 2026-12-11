@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Attribution, BigButton, Body, Field, Heading, Said, Screen } from '@/components/ui'
+import { Attribution, BigButton, Body, Field, Heading, List, NavRow, Said, Screen } from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
 import { answer, type AnswerContext } from '@/lib/answer'
 import {
@@ -135,9 +135,11 @@ export default function AskScreen() {
       {heard ? <Body muted>You asked: {heard}</Body> : null}
       <Said text={said} onRepeat={() => void say(said)} />
       <Heading>Try one</Heading>
-      {EXAMPLES.map((example) => (
-        <BigButton key={example} label={example} hint="Asks this question" onPress={() => void ask(example)} />
-      ))}
+      <List>
+        {EXAMPLES.map((example) => (
+          <NavRow key={example} label={example} hint="Asks this question" onPress={() => void ask(example)} />
+        ))}
+      </List>
       <BigButton label="What can I ask?" detail="Hear the full list" onPress={() => speak(HELP_TEXT)} />
     </Screen>
   )

@@ -6,8 +6,8 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Glyph } from '@/components/glyph'
-import { Body, Choice, Heading, Mark, Said, Screen, useTheme } from '@/components/ui'
-import { TOUCH, type as sizes } from '@/constants/theme'
+import { Body, Choice, Heading, List, Mark, Said, Screen, useTheme } from '@/components/ui'
+import { font, radius, type as sizes } from '@/constants/theme'
 import { simulate, VISIONS, type Vision } from '@/lib/colour'
 import { signal as play } from '@/lib/feedback'
 import { rhythm, SIGNAL_ORDER, SIGNALS, type Signal, type SignalId } from '@/lib/signals'
@@ -44,37 +44,43 @@ export default function SignalsScreen() {
         people who see it and is never the only sign. Choose a signal to try it.
       </Body>
 
-      {SIGNAL_ORDER.map((id) => {
-        const signal = SIGNALS[id]
-        const felt = signal.vibration.length ? rhythm(signal.vibration).replace(/ /g, ', ') : null
-        return (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            accessibilityLabel={`${signal.word}. ${signal.meaning}`}
-            accessibilityHint={
-              signal.notes.length ? 'Plays its sound and vibration, then describes it' : 'Describes its shape'
-            }
-            onPress={() => void tryOut(id)}
-            style={({ pressed }) => [
-              styles.item,
-              { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.8 : 1 },
-            ]}
-            testID={`signal-${id}`}
-          >
-            <View importantForAccessibility="no-hide-descendants" style={styles.itemRow}>
-              <Mark signal={id} size={32} />
-              <View style={styles.itemTexts}>
-                <Text style={[styles.word, { color: theme.text }]}>{signal.word}</Text>
-                <Text style={[styles.meaning, { color: theme.text }]}>{signal.meaning}</Text>
-                <Text style={[styles.felt, { color: theme.muted }]}>
-                  {felt ? `A sound, and a vibration: ${felt}` : 'Shown only: no sound or vibration'}
-                </Text>
+      <List>
+        {SIGNAL_ORDER.map((id) => {
+          const signal = SIGNALS[id]
+          const felt = signal.vibration.length ? rhythm(signal.vibration).replace(/ /g, ', ') : null
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={`${signal.word}. ${signal.meaning}`}
+              accessibilityHint={
+                signal.notes.length ? 'Plays its sound and vibration, then describes it' : 'Describes its shape'
+              }
+              onPress={() => void tryOut(id)}
+              style={({ pressed }) => [
+                styles.item,
+                {
+                  borderColor: theme.border,
+                  borderBottomWidth: theme.line,
+                  backgroundColor: pressed ? theme.surface : 'transparent',
+                },
+              ]}
+              testID={`signal-${id}`}
+            >
+              <View importantForAccessibility="no-hide-descendants" style={styles.itemRow}>
+                <Mark signal={id} size={30} on={theme.background} />
+                <View style={styles.itemTexts}>
+                  <Text style={[styles.word, { color: theme.text }]}>{signal.word}</Text>
+                  <Text style={[styles.meaning, { color: theme.text }]}>{signal.meaning}</Text>
+                  <Text style={[styles.felt, { color: theme.muted }]}>
+                    {felt ? `A sound, and a vibration: ${felt}` : 'Shown only: no sound or vibration'}
+                  </Text>
+                </View>
               </View>
-            </View>
-          </Pressable>
-        )
-      })}
+            </Pressable>
+          )
+        })}
+      </List>
       <Said text={said} onRepeat={() => void say(said)} />
 
       <Heading>With different colour vision</Heading>
@@ -92,7 +98,10 @@ export default function SignalsScreen() {
       <View
         accessible
         accessibilityLabel={`${note}. Each signal keeps its own shape and word: ${COLOURED.map((id) => `${SIGNALS[id].word}, ${SIGNALS[id].shapeName}`).join('; ')}.`}
-        style={[styles.swatches, { backgroundColor: surface, borderColor: simulate(theme.border, vision) }]}
+        style={[
+          styles.swatches,
+          { backgroundColor: surface, borderColor: simulate(theme.border, vision), borderWidth: theme.line },
+        ]}
       >
         {COLOURED.map((id) => (
           <View key={id} style={styles.swatch}>
@@ -112,23 +121,22 @@ export default function SignalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  item: { minHeight: TOUCH, borderWidth: 2, borderRadius: 16, padding: 14, justifyContent: 'center' },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  item: { minHeight: 84, paddingVertical: 14, justifyContent: 'center' },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   itemTexts: { flex: 1, gap: 2 },
-  word: { fontSize: sizes.button, fontWeight: '800' },
-  meaning: { fontSize: sizes.small, fontWeight: '600', lineHeight: sizes.small * 1.35 },
-  felt: { fontSize: sizes.small, fontWeight: '600' },
+  word: { fontFamily: font.semibold, fontSize: sizes.button },
+  meaning: { fontFamily: font.regular, fontSize: sizes.small, lineHeight: sizes.small * 1.35 },
+  felt: { fontFamily: font.regular, fontSize: sizes.small, lineHeight: sizes.small * 1.35 },
   swatches: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-around',
     rowGap: 16,
     columnGap: 8,
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingVertical: 20,
+    borderRadius: radius.box,
+    paddingVertical: 22,
     paddingHorizontal: 10,
   },
   swatch: { alignItems: 'center', gap: 8, minWidth: 56 },
-  swatchWord: { fontSize: sizes.small, fontWeight: '800' },
+  swatchWord: { fontFamily: font.medium, fontSize: sizes.small },
 })

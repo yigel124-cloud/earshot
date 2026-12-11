@@ -3,8 +3,9 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Linking } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { BigButton, Body, Choice, Heading, Said, Screen } from '@/components/ui'
+import { BigButton, Body, Choice, Heading, List, NavRow, Said, Screen } from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
+import { THEME_OPTIONS } from '@/constants/theme'
 import { spokenAddressEnd } from '@/lib/address'
 import { say } from '@/lib/speech'
 import { useStore } from '@/lib/store'
@@ -60,23 +61,22 @@ export default function SettingsScreen() {
       <Choice
         label="Colours"
         caption
-        value={settings.highContrast ? 'dark' : 'light'}
-        onChange={(value) => updateSettings({ highContrast: value === 'dark' })}
-        options={[
-          { value: 'dark', label: 'Dark, high contrast' },
-          { value: 'light', label: 'Light' },
-        ]}
+        value={settings.theme}
+        onChange={(theme) => updateSettings({ theme })}
+        options={THEME_OPTIONS}
       />
       <Body muted>
-        Text follows your phone’s font size. Neither palette uses red against green, and nothing is shown by colour
-        alone.
+        Maximum contrast draws every edge in white, twice as thick. Text follows your phone’s font size. No palette uses
+        red against green, and nothing is shown by colour alone.
       </Body>
-      <BigButton
-        label="Signals guide"
-        detail="Every shape, sound and vibration, and how they look with different colour vision"
-        onPress={() => router.push('/signals')}
-        testID="open-signals"
-      />
+      <List>
+        <NavRow
+          label="Signals guide"
+          detail="Every shape, sound and vibration, and how they look with different colour vision"
+          onPress={() => router.push('/signals')}
+          testID="open-signals"
+        />
+      </List>
 
       <Heading>Wallet</Heading>
       <Body>
@@ -84,7 +84,9 @@ export default function SettingsScreen() {
           ? `Connected on ${AppConfig.clusterName}, ${spokenAddressEnd(account.address)}.`
           : 'No wallet connected. Connect from the home screen.'}
       </Body>
-      <BigButton label="Contacts" detail="Names for addresses" onPress={() => router.push('/contacts')} />
+      <List>
+        <NavRow label="Contacts" detail="Names for addresses" onPress={() => router.push('/contacts')} />
+      </List>
       {account ? (
         <BigButton
           label="Disconnect"
@@ -114,11 +116,13 @@ export default function SettingsScreen() {
       <Body muted>
         Version {Constants.expoConfig?.version ?? '1.0.0'}. Network: {AppConfig.clusterName}.
       </Body>
-      <BigButton
-        label="Source code"
-        hint="Opens the project page in your browser"
-        onPress={() => void Linking.openURL(AppConfig.identity.uri)}
-      />
+      <List>
+        <NavRow
+          label="Source code"
+          hint="Opens the project page in your browser"
+          onPress={() => void Linking.openURL(AppConfig.identity.uri)}
+        />
+      </List>
     </Screen>
   )
 }

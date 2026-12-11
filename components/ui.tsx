@@ -1,6 +1,12 @@
 // Earshot's building blocks. Every control has a role, a label and, where the result is not
 // obvious, a hint. Decorative pieces are hidden from TalkBack. Nothing relies on colour alone:
 // every state is in a word and a shape too (lib/signals.ts).
+//
+// The form of a thing says what it is:
+//   a rounded button   does something (BigButton). One per screen is filled; the rest are outlines.
+//   a row with a ›     goes somewhere (NavRow, in a List).
+//   a pair of rules    holds facts to read (Card, Line).
+//   a box              is Earshot telling you something (Notice), or a place to type (Field).
 
 import { useRouter } from 'expo-router'
 import { PropsWithChildren, ReactNode } from 'react'
@@ -15,17 +21,18 @@ import {
   View,
   type AccessibilityRole,
   type TextInputProps,
+  type TextStyle,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Glyph } from '@/components/glyph'
-import { palettes, TOUCH, type, type Palette } from '@/constants/theme'
+import { font, palettes, radius, space, TOUCH, type, type Palette } from '@/constants/theme'
 import { formatPercent, spokenChange } from '@/lib/format'
 import { changeSignal, SIGNALS, type Shape, type SignalId } from '@/lib/signals'
 import { useStore } from '@/lib/store'
 
 export function useTheme(): Palette {
   const { settings } = useStore()
-  return settings.highContrast ? palettes.dark : palettes.light
+  return palettes[settings.theme] ?? palettes.dark
 }
 
 export function Screen({
@@ -46,10 +53,7 @@ export function Screen({
               accessibilityLabel="Back"
               accessibilityHint="Returns to the previous screen"
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={({ pressed }) => [
-                styles.back,
-                { borderColor: theme.border, backgroundColor: pressed ? theme.surface : 'transparent' },
-              ]}
+              style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}
             >
               <Text style={[styles.backText, { color: theme.text }]}>‹ Back</Text>
             </Pressable>
@@ -79,6 +83,41 @@ export function Body({ children, muted, style }: PropsWithChildren<{ muted?: boo
   return <Text style={[styles.body, { color: muted ? theme.muted : theme.text }, style]}>{children}</Text>
 }
 
+/** A short line that explains the thing next to it. */
+export function Caption({ children, style }: PropsWithChildren<{ style?: TextStyle }>) {
+  const theme = useTheme()
+  return <Text style={[styles.caption, { color: theme.muted }, style]}>{children}</Text>
+}
+
+/**
+ * The one large figure on a screen: a balance or a price. It shrinks to stay on one line, and
+ * grows less than other text with the system font size because it starts so large.
+ */
+export function Display({ children }: PropsWithChildren) {
+  const theme = useTheme()
+  return (
+    <Text
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.5}
+      maxFontSizeMultiplier={1.3}
+      style={[styles.display, { color: theme.text }, theme.name === 'contrast' ? styles.displayStrong : null]}
+    >
+      {children}
+    </Text>
+  )
+}
+
+/** An address, or part of one, in the typeface where every character keeps its own width. */
+export function Mono({ children, style, selectable }: PropsWithChildren<{ style?: TextStyle; selectable?: boolean }>) {
+  const theme = useTheme()
+  return (
+    <Text selectable={selectable} style={[styles.mono, { color: theme.text }, style]}>
+      {children}
+    </Text>
+  )
+}
+
 type Variant = 'primary' | 'secondary' | 'danger'
 
 export function BigButton({
@@ -95,6 +134,7 @@ export function BigButton({
   label: string
   hint?: string
   onPress: () => void
+  /** `primary` is the filled one; keep it to one a screen. `danger` is outlined in the stop colour. */
   variant?: Variant
   disabled?: boolean
   busy?: boolean
@@ -105,8 +145,10 @@ export function BigButton({
   testID?: string
 }) {
   const theme = useTheme()
-  const fill = variant === 'primary' ? theme.accent : variant === 'danger' ? theme.critical : theme.surface
-  const ink = variant === 'primary' ? theme.onAccent : variant === 'danger' ? theme.onCritical : theme.text
+  const filled = variant === 'primary'
+  const fill = filled ? theme.accent : 'transparent'
+  const ink = filled ? theme.onAccent : theme.text
+  const edge = filled ? theme.accent : variant === 'danger' ? theme.critical : theme.border
   return (
     <Pressable
       testID={testID}
@@ -120,8 +162,9 @@ export function BigButton({
         styles.button,
         {
           backgroundColor: fill,
-          borderColor: variant === 'secondary' ? theme.border : fill,
-          opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+          borderColor: edge,
+          borderWidth: theme.line,
+          opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
         },
       ]}
     >
@@ -129,18 +172,125 @@ export function BigButton({
         {busy ? (
           <ActivityIndicator color={ink} />
         ) : shape ? (
-          <Glyph shape={shape} colour={ink} on={fill} size={24} />
+          <Glyph shape={shape} colour={ink} on={filled ? theme.accent : theme.background} size={22} />
         ) : null}
         <View style={styles.buttonTexts}>
           <Text style={[styles.buttonLabel, { color: ink }]}>{label}</Text>
-          {detail ? <Text style={[styles.buttonDetail, { color: ink }]}>{detail}</Text> : null}
+          {detail ? (
+            <Text style={[styles.buttonDetail, { color: filled ? theme.onAccent : theme.muted }]}>{detail}</Text>
+          ) : null}
         </View>
       </View>
     </Pressable>
   )
 }
 
-/** A block read by TalkBack as one stop, with `label` as what it says. */
+/** A small outlined button for a side action next to something larger, such as "Hear it". */
+export function SmallButton({
+  label,
+  hint,
+  onPress,
+  accessibilityLabel,
+  testID,
+}: {
+  label: string
+  hint?: string
+  onPress: () => void
+  /** What TalkBack says, when the visible label is too short to stand alone. */
+  accessibilityLabel?: string
+  testID?: string
+}) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.smallButton,
+        { borderColor: theme.border, borderWidth: theme.line, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <Text style={[styles.smallButtonText, { color: theme.text }]} importantForAccessibility="no">
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
+
+/** Rows under one another, with a rule between each pair and at both ends. */
+export function List({ children }: PropsWithChildren) {
+  const theme = useTheme()
+  return <View style={{ borderColor: theme.border, borderTopWidth: theme.line }}>{children}</View>
+}
+
+/** A row in a List that only shows something. TalkBack reads it as one stop. */
+export function ListItem({ label, children }: PropsWithChildren<{ label?: string }>) {
+  const theme = useTheme()
+  return (
+    <View
+      accessible={Boolean(label)}
+      accessibilityLabel={label}
+      style={[styles.listItem, { borderColor: theme.border, borderBottomWidth: theme.line }]}
+    >
+      {children}
+    </View>
+  )
+}
+
+/** Two things on one line of a row, the second pushed to the far side; they stack when they do not fit. */
+export function Spread({ children }: PropsWithChildren) {
+  return <View style={styles.spread}>{children}</View>
+}
+
+/** A row in a List that opens another screen: a name, what is there, and a › at the end. */
+export function NavRow({
+  label,
+  detail,
+  hint,
+  onPress,
+  testID,
+}: {
+  label: string
+  detail?: string
+  hint?: string
+  onPress: () => void
+  testID?: string
+}) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={detail ? `${label}. ${detail}` : label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.navRow,
+        {
+          borderColor: theme.border,
+          borderBottomWidth: theme.line,
+          backgroundColor: pressed ? theme.surface : 'transparent',
+        },
+      ]}
+    >
+      <View style={styles.navTexts} importantForAccessibility="no-hide-descendants">
+        <Text style={[styles.buttonLabel, { color: theme.text }]}>{label}</Text>
+        {detail ? <Text style={[styles.buttonDetail, { color: theme.muted }]}>{detail}</Text> : null}
+      </View>
+      <Text style={[styles.chevron, { color: theme.muted }]} importantForAccessibility="no">
+        ›
+      </Text>
+    </Pressable>
+  )
+}
+
+/**
+ * Facts to read, set between two rules. TalkBack reads the block as one stop, with `label` as
+ * what it says.
+ */
 export function Card({ label, children, role }: PropsWithChildren<{ label?: string; role?: AccessibilityRole }>) {
   const theme = useTheme()
   return (
@@ -148,7 +298,7 @@ export function Card({ label, children, role }: PropsWithChildren<{ label?: stri
       accessible={Boolean(label)}
       accessibilityLabel={label}
       accessibilityRole={role}
-      style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
+      style={[styles.card, { borderColor: theme.border, borderTopWidth: theme.line, borderBottomWidth: theme.line }]}
     >
       {children}
     </View>
@@ -165,7 +315,7 @@ export function Half({ children }: PropsWithChildren) {
 }
 
 /** A labelled text field: the label is visible and is also what TalkBack reads. */
-export function Field({ label, hint, ...props }: TextInputProps & { label: string; hint?: string }) {
+export function Field({ label, hint, style, ...props }: TextInputProps & { label: string; hint?: string }) {
   const theme = useTheme()
   return (
     <View style={styles.field}>
@@ -176,9 +326,22 @@ export function Field({ label, hint, ...props }: TextInputProps & { label: strin
         accessibilityLabel={label}
         accessibilityHint={hint}
         placeholderTextColor={theme.muted}
-        style={[styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.surface }]}
+        style={[
+          styles.input,
+          { color: theme.text, borderColor: theme.border, borderWidth: theme.line, backgroundColor: theme.surface },
+          style,
+        ]}
         {...props}
       />
+    </View>
+  )
+}
+
+/** The tick in a selected choice: selection is a shape as well as a fill. */
+function Tick({ colour }: { colour: string }) {
+  return (
+    <View style={styles.tickBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.tick, { borderColor: colour }]} />
     </View>
   )
 }
@@ -217,11 +380,19 @@ export function Choice<T extends string>({
             onPress={() => onChange(option.value)}
             style={[
               styles.choiceItem,
-              { borderColor: theme.border, backgroundColor: selected ? theme.accent : theme.surface },
+              {
+                borderWidth: theme.line,
+                borderColor: selected ? theme.accent : theme.border,
+                backgroundColor: selected ? theme.accent : 'transparent',
+              },
             ]}
           >
-            <Text style={[styles.choiceText, { color: selected ? theme.onAccent : theme.text }]}>
-              {selected ? `✓ ${option.label}` : option.label}
+            {selected ? <Tick colour={theme.onAccent} /> : null}
+            <Text
+              style={[styles.choiceText, { color: selected ? theme.onAccent : theme.text }]}
+              importantForAccessibility="no"
+            >
+              {option.label}
             </Text>
           </Pressable>
         )
@@ -235,7 +406,7 @@ export function Said({ text, onRepeat }: { text: string; onRepeat?: () => void }
   const theme = useTheme()
   if (!text) return null
   return (
-    <View style={[styles.said, { borderColor: theme.accent, backgroundColor: theme.surface }]}>
+    <View style={[styles.said, { borderLeftColor: theme.text }]}>
       <Text style={[styles.body, { color: theme.text }]} selectable>
         {text}
       </Text>
@@ -253,7 +424,8 @@ export function Mark({ signal, size, on }: { signal: SignalId; size?: number; on
 
 /**
  * A signal with its word and, optionally, a sentence: "◆ Check: you have not sent to this
- * address before". TalkBack reads the word and the sentence as one stop.
+ * address before". TalkBack reads the word and the sentence as one stop. A check or a stop is
+ * outlined in its own colour; everything else keeps the quiet outline.
  */
 export function Notice({
   signal,
@@ -269,16 +441,23 @@ export function Notice({
 }) {
   const theme = useTheme()
   const word = title ?? SIGNALS[signal].word
-  const colour = theme[SIGNALS[signal].colour]
+  const urgent = signal === 'critical' || signal === 'caution'
   return (
     <View
       accessible
-      accessibilityRole={signal === 'critical' || signal === 'caution' ? 'alert' : 'text'}
+      accessibilityRole={urgent ? 'alert' : 'text'}
       accessibilityLabel={label ?? (text ? `${word}: ${text}` : word)}
-      style={[styles.notice, { backgroundColor: theme.surface, borderColor: colour }]}
+      style={[
+        styles.notice,
+        {
+          backgroundColor: theme.surface,
+          borderColor: urgent ? theme[SIGNALS[signal].colour] : theme.border,
+          borderWidth: urgent ? Math.max(theme.line, 1.5) : theme.line,
+        },
+      ]}
     >
       <View style={styles.noticeHead}>
-        <Mark signal={signal} size={26} />
+        <Mark signal={signal} size={24} />
         <Text style={[styles.noticeTitle, { color: theme.text }]}>{word}</Text>
       </View>
       {text ? <Text style={[styles.noticeText, { color: theme.text }]}>{text}</Text> : null}
@@ -301,7 +480,7 @@ export function Delta({ pct, suffix = '', large = false }: { pct: number | null;
       accessibilityLabel={pct === null ? 'No change data' : `${spokenChange(pct)}${suffix}`}
       style={styles.delta}
     >
-      <Mark signal={signal} size={large ? 24 : 18} on={theme.background} />
+      <Mark signal={signal} size={large ? 20 : 16} on={theme.background} />
       <Text style={[large ? styles.deltaLarge : styles.deltaText, { color: theme.text }]}>{text}</Text>
     </View>
   )
@@ -329,7 +508,7 @@ export function Attribution({ onchain = false }: { onchain?: boolean }) {
       onPress={() => void Linking.openURL(url)}
       style={styles.link}
     >
-      <Text style={[styles.linkText, { color: theme.text }]}>{text}</Text>
+      <Text style={[styles.linkText, { color: theme.muted }]}>{text}</Text>
     </Pressable>
   )
   return (
@@ -342,64 +521,121 @@ export function Attribution({ onchain = false }: { onchain?: boolean }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 18, gap: 16, paddingBottom: 48 },
-  header: { gap: 10 },
-  back: {
-    alignSelf: 'flex-start',
-    minHeight: 52,
-    minWidth: 96,
-    paddingHorizontal: 16,
-    borderWidth: 2,
-    borderRadius: 12,
-    justifyContent: 'center',
+  content: { paddingHorizontal: 22, paddingTop: space.sm, paddingBottom: 56, gap: space.md },
+  header: { gap: space.xs, marginBottom: space.sm },
+  back: { alignSelf: 'flex-start', minHeight: 48, minWidth: 72, justifyContent: 'center' },
+  backText: { fontFamily: font.medium, fontSize: type.small, includeFontPadding: false },
+  title: { fontFamily: font.semibold, fontSize: type.title, lineHeight: type.title * 1.18, letterSpacing: -0.4 },
+  heading: { fontFamily: font.semibold, fontSize: type.heading, lineHeight: type.heading * 1.25, marginTop: space.md },
+  body: { fontFamily: font.regular, fontSize: type.body, lineHeight: type.body * 1.4 },
+  caption: { fontFamily: font.regular, fontSize: type.small, lineHeight: type.small * 1.35 },
+  display: {
+    fontFamily: font.light,
+    fontSize: type.display,
+    lineHeight: type.display * 1.1,
+    letterSpacing: -1.5,
+    fontVariant: ['tabular-nums'],
+    includeFontPadding: false,
   },
-  backText: { fontSize: type.button, fontWeight: '700' },
-  title: { fontSize: type.title, fontWeight: '800' },
-  heading: { fontSize: type.heading, fontWeight: '800', marginTop: 8 },
-  body: { fontSize: type.body, lineHeight: type.body * 1.4 },
+  // Maximum contrast trades the light figures for sturdier ones.
+  displayStrong: { fontFamily: font.medium, letterSpacing: -1 },
+  mono: { fontFamily: font.mono, fontSize: type.body, lineHeight: type.body * 1.55, letterSpacing: 0.5 },
   button: {
     minHeight: TOUCH,
     flexGrow: 1,
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
+    borderRadius: radius.control,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
     justifyContent: 'center',
   },
   buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  buttonTexts: { flex: 1, gap: 4 },
-  buttonLabel: { fontSize: type.button, fontWeight: '800' },
-  buttonDetail: { fontSize: type.small, fontWeight: '500' },
-  card: { borderWidth: 2, borderRadius: 16, padding: 16, gap: 8 },
+  buttonTexts: { flex: 1, gap: 2 },
+  buttonLabel: {
+    fontFamily: font.semibold,
+    fontSize: type.button,
+    lineHeight: type.button * 1.3,
+    includeFontPadding: false,
+  },
+  buttonDetail: {
+    fontFamily: font.regular,
+    fontSize: type.small,
+    lineHeight: type.small * 1.35,
+    includeFontPadding: false,
+  },
+  smallButton: {
+    minHeight: 48,
+    minWidth: 72,
+    borderRadius: 24,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  smallButtonText: { fontFamily: font.medium, fontSize: type.small, includeFontPadding: false },
+  listItem: { paddingVertical: 14, gap: 4 },
+  spread: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 16,
+    rowGap: 2,
+  },
+  navRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+  navTexts: { flex: 1, gap: 2 },
+  chevron: { fontFamily: font.regular, fontSize: 28, lineHeight: 32 },
+  card: { paddingVertical: 18, gap: 14 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   half: { flexGrow: 1, flexBasis: 140 },
-  field: { gap: 6 },
-  fieldLabel: { fontSize: type.small, fontWeight: '700' },
-  input: { minHeight: TOUCH, borderWidth: 2, borderRadius: 12, paddingHorizontal: 14, fontSize: type.body },
+  field: { gap: space.sm },
+  fieldLabel: { fontFamily: font.medium, fontSize: type.small },
+  input: {
+    minHeight: TOUCH,
+    borderRadius: radius.box,
+    paddingHorizontal: 18,
+    fontFamily: font.regular,
+    fontSize: type.body,
+  },
+  tickBox: { width: 16, height: 18, alignItems: 'center', justifyContent: 'center' },
+  tick: {
+    width: 7,
+    height: 13,
+    borderRightWidth: 2.5,
+    borderBottomWidth: 2.5,
+    marginTop: -3,
+    transform: [{ rotate: '45deg' }],
+  },
   choice: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   choiceItem: {
-    minHeight: 56,
-    minWidth: 120,
-    borderWidth: 2,
-    borderRadius: 12,
-    paddingHorizontal: 16,
+    minHeight: 52,
+    minWidth: 96,
+    borderRadius: radius.control,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
     flexGrow: 1,
   },
-  choiceText: { fontSize: type.button, fontWeight: '700', textAlign: 'center' },
-  choiceCaption: { fontSize: type.small, fontWeight: '700', width: '100%', marginBottom: -4 },
-  said: { borderWidth: 3, borderRadius: 16, padding: 16, gap: 12 },
-  notice: { borderWidth: 3, borderRadius: 16, padding: 16, gap: 8 },
-  noticeHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  noticeTitle: { fontSize: type.button, fontWeight: '800', flexShrink: 1 },
-  noticeText: { fontSize: type.body, lineHeight: type.body * 1.35, fontWeight: '600' },
+  choiceText: {
+    fontFamily: font.medium,
+    fontSize: type.small + 1,
+    textAlign: 'center',
+    flexShrink: 1,
+    includeFontPadding: false,
+  },
+  choiceCaption: { fontFamily: font.medium, fontSize: type.small, width: '100%', marginBottom: -2 },
+  said: { borderLeftWidth: 2, paddingLeft: 16, paddingVertical: 2, gap: 14 },
+  notice: { borderRadius: radius.box, padding: 18, gap: 8 },
+  noticeHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  noticeTitle: { fontFamily: font.semibold, fontSize: type.button, flexShrink: 1 },
+  noticeText: { fontFamily: font.regular, fontSize: type.body, lineHeight: type.body * 1.4 },
   delta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  deltaText: { fontSize: type.small, fontWeight: '700', flexShrink: 1 },
-  deltaLarge: { fontSize: 24, fontWeight: '800', flexShrink: 1 },
-  line: { gap: 2, paddingVertical: 4 },
-  lineLabel: { fontSize: type.small, fontWeight: '700' },
-  lineValue: { fontSize: type.body, fontWeight: '600' },
-  attribution: { gap: 4, marginTop: 12 },
+  deltaText: { fontFamily: font.medium, fontSize: type.small, flexShrink: 1 },
+  deltaLarge: { fontFamily: font.medium, fontSize: 22, flexShrink: 1 },
+  line: { gap: 2 },
+  lineLabel: { fontFamily: font.regular, fontSize: type.small },
+  lineValue: { fontFamily: font.medium, fontSize: type.body, lineHeight: type.body * 1.35 },
+  attribution: { marginTop: space.md },
   link: { minHeight: 48, justifyContent: 'center' },
-  linkText: { fontSize: type.small, textDecorationLine: 'underline', fontWeight: '600' },
+  linkText: { fontFamily: font.regular, fontSize: 16, textDecorationLine: 'underline' },
 })

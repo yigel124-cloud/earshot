@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     maxWidth: 340,
     aspectRatio: 1,
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   row: { flex: 1, flexDirection: 'row' },

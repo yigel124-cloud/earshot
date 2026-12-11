@@ -17,7 +17,7 @@ describe('describeArrival', () => {
     const arrival = describeArrival(1_500_000_000, 2_000_000_000, 57.75, now)
     expect(arrival).toMatchObject({ lamports: 500_000_000, at: now })
     expect(arrival?.usd).toBeCloseTo(28.875)
-    expect(arrival?.line).toBe('0.5 SOL · about $28.88 · 3:04 PM')
+    expect(arrival?.line).toBe('0.5 SOL, about $28.88, at 3:04 PM')
     expect(arrival?.spoken).toBe('Received 0.5 SOL, worth about $28.88. Your balance is now 2 SOL.')
   })
 

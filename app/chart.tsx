@@ -7,9 +7,11 @@ import {
   Attribution,
   BigButton,
   Body,
+  Caption,
   Card,
   Choice,
   Delta,
+  Display,
   Field,
   Half,
   Heading,
@@ -19,7 +21,7 @@ import {
   Screen,
   useTheme,
 } from '@/components/ui'
-import { type as sizes } from '@/constants/theme'
+import { font, type as sizes } from '@/constants/theme'
 import { isSolanaAddress } from '@/lib/address'
 import { chartAnswer } from '@/lib/answer'
 import { ASSETS, assetById, assetByMint } from '@/lib/assets'
@@ -249,7 +251,7 @@ export default function ChartScreen() {
             accessibilityLabel={`${target.symbol} now ${formatUsd(last.c)}, ${spokenChange(change)} over ${range}`}
             style={styles.priceRow}
           >
-            <Text style={[styles.price, { color: theme.text }]}>{formatUsd(last.c)}</Text>
+            <Display>{formatUsd(last.c)}</Display>
             <Delta pct={change} suffix={` in ${range}`} large />
           </View>
 
@@ -274,9 +276,9 @@ export default function ChartScreen() {
           />
 
           <Card label={`Point ${index + 1} of ${data.length}: ${pointText}`}>
-            <Text style={[styles.pointCaption, { color: theme.muted }]}>
+            <Caption>
               Point {index + 1} of {data.length}
-            </Text>
+            </Caption>
             <Text style={[styles.pointText, { color: theme.text }]}>{pointText}</Text>
           </Card>
           <Row>
@@ -329,16 +331,16 @@ function TokenReport({ report, onRepeat }: { report: SafetyReport; onRepeat: () 
       <Heading>Token check</Heading>
       <Card label={report.spoken}>
         <View style={styles.fact}>
-          <Mark signal={LEVEL_SIGNAL[report.level]} size={28} />
+          <Mark signal={LEVEL_SIGNAL[report.level]} size={26} on={theme.background} />
           <Text style={[styles.level, { color: theme.text }]}>{title}</Text>
         </View>
         {rows.map((row) => (
           <View key={row.text} style={styles.fact}>
-            <Mark signal={row.signal} size={20} />
+            <Mark signal={row.signal} size={20} on={theme.background} />
             <Text style={[styles.factText, { color: theme.text }]}>{row.text}</Text>
           </View>
         ))}
-        <Text style={[styles.pointCaption, { color: theme.muted }]}>A summary of public data, not advice.</Text>
+        <Caption>A summary of public data, not advice.</Caption>
       </Card>
       <BigButton label="Hear the token check" onPress={onRepeat} />
     </>
@@ -346,11 +348,9 @@ function TokenReport({ report, onRepeat }: { report: SafetyReport; onRepeat: () 
 }
 
 const styles = StyleSheet.create({
-  priceRow: { flexDirection: 'row', alignItems: 'center', columnGap: 16, rowGap: 4, flexWrap: 'wrap' },
-  price: { fontSize: 40, fontWeight: '800' },
-  pointCaption: { fontSize: sizes.small, fontWeight: '700' },
-  pointText: { fontSize: sizes.body, fontWeight: '600', lineHeight: sizes.body * 1.35 },
-  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 4 },
-  level: { fontSize: sizes.button, fontWeight: '800', flex: 1 },
-  factText: { fontSize: sizes.body, lineHeight: sizes.body * 1.35, fontWeight: '600', flex: 1 },
+  priceRow: { gap: 6 },
+  pointText: { fontFamily: font.medium, fontSize: sizes.body, lineHeight: sizes.body * 1.4 },
+  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
+  level: { fontFamily: font.semibold, fontSize: sizes.button, lineHeight: sizes.button * 1.3, flex: 1 },
+  factText: { fontFamily: font.regular, fontSize: sizes.body, lineHeight: sizes.body * 1.4, flex: 1 },
 })

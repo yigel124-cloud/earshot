@@ -17,7 +17,7 @@ export interface Arrival {
   at: number
   /** What it was worth when it arrived, at the live SOL price; null without a price. */
   usd: number | null
-  /** One line for the screen: "0.5 SOL · about $28.88 · 3:04 PM". */
+  /** One line for the screen: "0.5 SOL, about $28.88, at 3:04 PM". */
   line: string
   spoken: string
 }
@@ -41,7 +41,7 @@ export function describeArrival(
     lamports,
     at: now,
     usd,
-    line: `${amount}${usd !== null ? ` · about ${formatUsd(usd)}` : ''} · ${spokenClock(now, now)}`,
+    line: `${amount}${usd !== null ? `, about ${formatUsd(usd)}` : ''}, at ${spokenClock(now, now)}`,
     spoken: `Received ${amount}${usd !== null ? `, worth about ${spokenUsd(usd)}` : ''}. Your balance is now ${formatAmount(after / LAMPORTS_PER_SOL, 4)} SOL.`,
   }
 }

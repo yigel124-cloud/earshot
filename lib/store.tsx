@@ -7,30 +7,14 @@ import { createContext, PropsWithChildren, useCallback, useContext, useEffect, u
 import { configureFeedback } from '@/lib/feedback'
 import type { RecentSend } from '@/lib/presign'
 import type { Arrival } from '@/lib/receive'
-import { configureSpeech, type VoiceMode } from '@/lib/speech'
+import { DEFAULT_SETTINGS, migrateSettings, type Settings } from '@/lib/settings'
+import { configureSpeech } from '@/lib/speech'
+
+export type { Settings } from '@/lib/settings'
 
 export interface Contact {
   name: string
   address: string
-}
-
-export interface Settings {
-  voiceMode: VoiceMode
-  speechRate: number
-  /** True for the dark, high-contrast palette (the default); false for the light one. */
-  highContrast: boolean
-  /** Whether signals play their sound. Their vibration and their words stay either way. */
-  signalSounds: boolean
-  /** Optional mainnet address whose holdings Earshot reads out (read only). */
-  watchAddress: string | null
-}
-
-const DEFAULT_SETTINGS: Settings = {
-  voiceMode: 'auto',
-  speechRate: 1,
-  highContrast: true,
-  signalSounds: true,
-  watchAddress: null,
 }
 
 const KEYS = { settings: 'earshot.settings.v1', contacts: 'earshot.contacts.v1', sentTo: 'earshot.sent-to.v1' }
@@ -53,12 +37,12 @@ interface StoreValue {
 
 const StoreContext = createContext<StoreValue | null>(null)
 
-async function load<T>(key: string, fallback: T): Promise<T> {
+async function loadSettings(): Promise<Settings> {
   try {
-    const raw = await AsyncStorage.getItem(key)
-    return raw ? ({ ...(Array.isArray(fallback) ? {} : fallback), ...JSON.parse(raw) } as T) : fallback
+    const raw = await AsyncStorage.getItem(KEYS.settings)
+    return raw ? migrateSettings(JSON.parse(raw) as Partial<Settings>) : DEFAULT_SETTINGS
   } catch {
-    return fallback
+    return DEFAULT_SETTINGS
   }
 }
 
@@ -86,17 +70,15 @@ export function StoreProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let alive = true
-    void Promise.all([
-      load<Settings>(KEYS.settings, DEFAULT_SETTINGS),
-      loadList<Contact>(KEYS.contacts),
-      loadList<string>(KEYS.sentTo),
-    ]).then(([storedSettings, storedContacts, storedSentTo]) => {
-      if (!alive) return
-      setSettings(storedSettings)
-      setContacts(storedContacts.filter((c) => typeof c?.name === 'string' && typeof c?.address === 'string'))
-      setSentTo(storedSentTo.filter((a) => typeof a === 'string'))
-      setReady(true)
-    })
+    void Promise.all([loadSettings(), loadList<Contact>(KEYS.contacts), loadList<string>(KEYS.sentTo)]).then(
+      ([storedSettings, storedContacts, storedSentTo]) => {
+        if (!alive) return
+        setSettings(storedSettings)
+        setContacts(storedContacts.filter((c) => typeof c?.name === 'string' && typeof c?.address === 'string'))
+        setSentTo(storedSentTo.filter((a) => typeof a === 'string'))
+        setReady(true)
+      },
+    )
     return () => {
       alive = false
     }

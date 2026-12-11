@@ -1,26 +1,38 @@
-// Two palettes, and the same rules for both.
+// How Earshot looks: black, bone and ash, with colour kept for signals.
 //
-// Dark (the default) is white and yellow on black: every text and control pair passes WCAG AAA
-// (7:1). Light passes AA (4.5:1) at least. Sizes are generous and all text scales with the
-// system font size.
+// The interface itself has no hue. The only colours on a screen are the ones that mean
+// something: blue for up, done and received, orange for down, yellow for a check, rose for a
+// stop. Every one of those also has its own shape and its own word (lib/signals.ts), so colour
+// is never the only carrier, and the signal colours are chosen to stay apart under simulated
+// protanopia, deuteranopia and tritanopia.
 //
-// Colour is never the only carrier of meaning. Every signal (a price rising, a send that is
-// blocked, a payment arriving) also has its own shape and its own word; see lib/signals.ts.
-// The signal colours are still chosen for people who do see colour but not all of it: rising
-// is blue and falling is orange, never green and red, and the colours that can stand in for one
-// another stay apart under simulated protanopia, deuteranopia and tritanopia.
-// test/colour-audit.test.ts checks all of this for both palettes.
+// Three palettes share one layout:
+//   dark      the default. Bone on black, with thin ash outlines.
+//   contrast  white and yellow on black, with heavy white outlines, for people who need every
+//             edge at full strength.
+//   light     ink on paper.
+//
+// test/colour-audit.test.ts measures all three: text and signals at WCAG AAA (7:1) in the two
+// dark palettes and AA (4.5:1) in the light one, and every outline at 3:1 or better.
+//
+// Type is Atkinson Hyperlegible Next, developed by the Braille Institute with Applied Design
+// Works for readers with low vision, and its Mono for addresses, where every character has to be
+// told from its neighbour. Sizes are generous and all text scales with the system font size.
 
-export type ThemeName = 'dark' | 'light'
+export type ThemeName = 'dark' | 'contrast' | 'light'
 
 export interface Palette {
   name: ThemeName
   background: string
+  /** Fields and notices: the only boxes on a screen. */
   surface: string
+  /** Outlines and rules. */
   border: string
+  /** Thickness of outlines and rules, in dp. */
+  line: number
   text: string
   muted: string
-  /** The main action and the selected choice. */
+  /** The one filled control on a screen, and the selected choice. */
   accent: string
   onAccent: string
   /** A price going up. */
@@ -40,8 +52,26 @@ export const palettes: Record<ThemeName, Palette> = {
   dark: {
     name: 'dark',
     background: '#000000',
+    surface: '#131518',
+    border: '#6F6D68',
+    line: 1,
+    text: '#F1EFEA',
+    muted: '#B4B1AA',
+    accent: '#F1EFEA',
+    onAccent: '#000000',
+    rise: '#85CDFE',
+    fall: '#FD9E32',
+    good: '#85CDFE',
+    caution: '#FFD60A',
+    critical: '#FF939E',
+    onCritical: '#000000',
+  },
+  contrast: {
+    name: 'contrast',
+    background: '#000000',
     surface: '#14171A',
     border: '#FFFFFF',
+    line: 2,
     text: '#FFFFFF',
     muted: '#E3E6EA',
     accent: '#FFD60A',
@@ -57,10 +87,11 @@ export const palettes: Record<ThemeName, Palette> = {
     name: 'light',
     background: '#F5F6F8',
     surface: '#FFFFFF',
-    border: '#1F2937',
+    border: '#767C86',
+    line: 1,
     text: '#0B0F19',
     muted: '#374151',
-    accent: '#0B57D0',
+    accent: '#0B0F19',
     onAccent: '#FFFFFF',
     rise: '#0B57D0',
     fall: '#A14F0C',
@@ -71,21 +102,56 @@ export const palettes: Record<ThemeName, Palette> = {
   },
 }
 
+/** The order the palettes are offered in, with the names people see. */
+export const THEME_OPTIONS: { value: ThemeName; label: string }[] = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'contrast', label: 'Maximum contrast' },
+  { value: 'light', label: 'Light' },
+]
+
+/** The entries of a palette that are colours. */
+export type ColourName = Exclude<keyof Palette, 'name' | 'line'>
+
 /** Pairs of signal colours that can appear in the same place, so must not be mistaken. */
-export const SIGNAL_PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
+export const SIGNAL_PAIRS: readonly (readonly [ColourName, ColourName])[] = [
   ['rise', 'fall'],
   ['good', 'caution'],
   ['good', 'critical'],
   ['caution', 'critical'],
 ]
 
+/**
+ * The typefaces, one name per weight. They are embedded in the Android build by the expo-font
+ * plugin (app.json), where a font is known by its file name. No style sets `fontWeight` next to
+ * one of these: Android would thicken the drawn weight a second time.
+ */
+export const font = {
+  light: 'AtkinsonHyperlegibleNext-Light',
+  regular: 'AtkinsonHyperlegibleNext-Regular',
+  medium: 'AtkinsonHyperlegibleNext-Medium',
+  semibold: 'AtkinsonHyperlegibleNext-SemiBold',
+  /** Addresses only. */
+  mono: 'AtkinsonHyperlegibleMono-Medium',
+}
+
 export const type = {
-  body: 20,
   small: 17,
-  heading: 26,
-  title: 32,
-  button: 21,
+  body: 20,
+  button: 20,
+  heading: 24,
+  title: 34,
+  /** The one large figure on a screen: a balance or a price. */
+  display: 56,
+}
+
+export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 40 }
+
+export const radius = {
+  /** Buttons and choices. A one-line button comes out as a pill. */
+  control: 30,
+  /** Fields and notices. */
+  box: 16,
 }
 
 /** Minimum touch target height, above Android's 48dp guideline. */
-export const TOUCH = 64
+export const TOUCH = 60

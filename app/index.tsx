@@ -2,9 +2,26 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Attribution, BigButton, Body, Card, Delta, Half, Row, Said, Screen, useTheme } from '@/components/ui'
+import {
+  Attribution,
+  BigButton,
+  Body,
+  Caption,
+  Card,
+  Delta,
+  Display,
+  Half,
+  List,
+  Mono,
+  NavRow,
+  Row,
+  Said,
+  Screen,
+  SmallButton,
+  useTheme,
+} from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
-import { TOUCH, type } from '@/constants/theme'
+import { font, TOUCH, type } from '@/constants/theme'
 import { shortAddress, spokenAddressEnd } from '@/lib/address'
 import { announce } from '@/lib/feedback'
 import { formatAmount, formatUsd, spokenChange, spokenUsd } from '@/lib/format'
@@ -24,15 +41,15 @@ export default function HomeScreen() {
   const sol = balance.data !== undefined ? balance.data / LAMPORTS_PER_SOL : null
   const usd = sol !== null && price.data ? sol * price.data.usd : null
   const change = price.data?.change24h ?? null
-  const walletLabel = account
+  /** The wallet in words: what the card says to TalkBack, and what "Hear it" says aloud. */
+  const walletSpoken = account
     ? `Wallet on ${AppConfig.clusterName}, ${spokenAddressEnd(account.address)}. ` +
       (sol !== null
         ? `Balance ${formatAmount(sol)} SOL${usd !== null ? `, about ${spokenUsd(usd)}` : ''}. `
         : 'Reading the balance. ') +
       (price.data
-        ? `SOL is ${spokenUsd(price.data.usd)}${change !== null ? `, ${spokenChange(change)} today` : ''}. `
-        : '') +
-      'Opens balances and recent activity.'
+        ? `SOL is ${spokenUsd(price.data.usd)}${change !== null ? `, ${spokenChange(change)} today` : ''}.`
+        : '')
     : 'No wallet connected.'
 
   async function onConnect() {
@@ -55,45 +72,54 @@ export default function HomeScreen() {
 
   return (
     <Screen title="Earshot" back={false} footer={<Attribution />}>
-      <Body muted>A Solana wallet companion you can use by ear, by touch and without colour.</Body>
-
       {account ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={walletLabel}
-          onPress={() => router.push('/portfolio')}
-          style={({ pressed }) => [
-            styles.wallet,
-            { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.8 : 1 },
-          ]}
-          testID="wallet-card"
-        >
-          <View importantForAccessibility="no-hide-descendants" style={styles.walletInner}>
-            <Text style={[styles.caption, { color: theme.muted }]}>
-              Wallet {shortAddress(account.address)} · {AppConfig.clusterName}, test SOL
-            </Text>
-            <Text style={[styles.value, { color: theme.text }]}>
-              {usd !== null ? formatUsd(usd) : sol !== null ? `${formatAmount(sol)} SOL` : 'Reading balance…'}
-            </Text>
-            {usd !== null && sol !== null ? (
-              <Text style={[styles.amount, { color: theme.text }]}>{formatAmount(sol)} SOL</Text>
-            ) : null}
-            {price.data ? (
-              <View style={styles.priceRow}>
-                <Text style={[styles.caption, { color: theme.muted }]}>SOL {formatUsd(price.data.usd)}</Text>
-                <Delta pct={change} suffix=" today" />
-              </View>
-            ) : null}
-            <Text style={[styles.more, { color: theme.text }]}>Balances and activity ›</Text>
+        <View>
+          <View style={styles.walletLine}>
+            <View style={styles.walletName} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Caption>Wallet on {AppConfig.clusterName}</Caption>
+              <Mono style={styles.walletAddress}>{shortAddress(account.address)}</Mono>
+            </View>
+            <SmallButton
+              label="Hear it"
+              accessibilityLabel="Hear my balance"
+              hint="Says your balance and today’s SOL price"
+              onPress={() => void say(walletSpoken)}
+              testID="hear-balance"
+            />
           </View>
-        </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${walletSpoken} Opens balances and recent activity.`}
+            onPress={() => router.push('/portfolio')}
+            style={({ pressed }) => [styles.wallet, { opacity: pressed ? 0.7 : 1 }]}
+            testID="wallet-card"
+          >
+            <View importantForAccessibility="no-hide-descendants">
+              <Display>
+                {usd !== null ? formatUsd(usd) : sol !== null ? `${formatAmount(sol)} SOL` : 'Reading…'}
+              </Display>
+              {usd !== null && sol !== null ? (
+                <Text style={[styles.amount, { color: theme.text }]}>{formatAmount(sol)} SOL</Text>
+              ) : null}
+              {price.data ? (
+                <View style={styles.priceRow}>
+                  <Delta pct={change} suffix=" today" />
+                  <Caption>SOL {formatUsd(price.data.usd)}</Caption>
+                </View>
+              ) : null}
+              <View style={[styles.more, { borderColor: theme.border, borderTopWidth: theme.line }]}>
+                <Text style={[styles.moreText, { color: theme.text }]}>Balances and activity</Text>
+                <Text style={[styles.chevron, { color: theme.muted }]}>›</Text>
+              </View>
+            </View>
+          </Pressable>
+        </View>
       ) : (
         <>
+          <Body muted>A Solana wallet companion you can use by ear, by touch and without colour.</Body>
           <Card label="No wallet connected. Connect one to send, receive and hear your balance.">
             <Text style={[styles.amount, { color: theme.text }]}>No wallet connected</Text>
-            <Text style={[styles.caption, { color: theme.muted }]}>
-              Connect one to send, receive and hear your balance. Earshot never sees your keys.
-            </Text>
+            <Caption>Connect one to send, receive and hear your balance. Earshot never sees your keys.</Caption>
           </Card>
           <BigButton
             label="Connect wallet"
@@ -137,24 +163,34 @@ export default function HomeScreen() {
           />
         </Half>
       </Row>
-      <BigButton label="Hear a chart" detail="Prices as sound, touch and shape" onPress={() => router.push('/chart')} />
-      <BigButton
-        label="Ask"
-        detail="By voice or by typing"
-        hint="For example: what is my wallet worth"
-        onPress={() => router.push('/ask')}
-      />
-      <BigButton label="Settings" detail="Voice, colours and signals" onPress={() => router.push('/settings')} />
+      <List>
+        <NavRow label="Hear a chart" detail="Prices as sound, touch and shape" onPress={() => router.push('/chart')} />
+        <NavRow
+          label="Ask"
+          detail="By voice or by typing"
+          hint="For example: what is my wallet worth"
+          onPress={() => router.push('/ask')}
+        />
+        <NavRow label="Settings" detail="Voice, colours and signals" onPress={() => router.push('/settings')} />
+      </List>
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  wallet: { minHeight: TOUCH, borderWidth: 2, borderRadius: 16, padding: 16 },
-  walletInner: { gap: 6 },
-  caption: { fontSize: type.small, fontWeight: '600' },
-  value: { fontSize: 40, fontWeight: '800' },
-  amount: { fontSize: type.body, fontWeight: '700' },
-  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 14, rowGap: 4 },
-  more: { fontSize: type.small, fontWeight: '800', marginTop: 4 },
+  walletLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  walletName: { flexShrink: 1 },
+  walletAddress: { fontSize: type.small, lineHeight: type.small * 1.4 },
+  wallet: { minHeight: TOUCH, paddingTop: 6 },
+  amount: { fontFamily: font.medium, fontSize: type.body, lineHeight: type.body * 1.35 },
+  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4, marginTop: 6 },
+  more: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 56,
+    marginTop: 18,
+  },
+  moreText: { fontFamily: font.semibold, fontSize: type.button },
+  chevron: { fontFamily: font.regular, fontSize: 28, lineHeight: 32 },
 })
