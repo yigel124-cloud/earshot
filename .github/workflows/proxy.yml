@@ -1,0 +1,102 @@
+name: CoinGecko proxy
+
+# Deploys proxy/ to Cloudflare Workers. It needs two repository secrets
+# (Settings > Secrets and variables > Actions > Secrets):
+#
+#   CLOUDFLARE_API_TOKEN    an API token made from Cloudflare's "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID   the account ID shown on Cloudflare's Workers & Pages page
+#
+# The CoinGecko key is never stored on GitHub. Add it once in Cloudflare: Workers & Pages >
+# earshot-proxy > Settings > Variables and Secrets > Add, type Secret, name COINGECKO_API_KEY.
+# Later deploys keep it. See docs/deploy.md.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'proxy/**'
+      - '.github/workflows/proxy.yml'
+
+permissions:
+  contents: read
+
+concurrency: proxy
+
+jobs:
+  deploy:
+    name: Test and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: proxy
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: proxy/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check and tests
+        run: npm run typecheck && npm test
+
+      - name: Deploy to Cloudflare
+        id: deploy
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "**Not deployed.** Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, then run this workflow again. See docs/deploy.md." >> "$GITHUB_STEP_SUMMARY"
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::The repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set."
+              exit 1
+            fi
+            echo "::notice::Skipped the deploy: the Cloudflare secrets are not set yet."
+            exit 0
+          fi
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          if [ -z "$URL" ]; then
+            echo "::error::The deploy finished without printing a workers.dev address. Open Cloudflare > Workers & Pages > earshot-proxy > Settings > Domains & Routes and turn on workers.dev."
+            exit 1
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Check that it answers
+        if: steps.deploy.outputs.url != ''
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 20 "$URL/health" -o health.json; then break; fi
+            sleep 10
+          done
+          if [ ! -s health.json ]; then
+            echo "::error::Deployed, but $URL/health did not answer within a minute. Open it in a browser, then run this workflow again."
+            exit 1
+          fi
+          cat health.json
+          echo
+          {
+            echo "## The proxy is live"
+            echo
+            echo "Address: \`$URL\`"
+            echo
+            echo "Set the repository variable **EARSHOT_PROXY_URL** to this address (Settings > Secrets and variables > Actions > Variables), then run the **Android APK** workflow."
+            echo
+            if grep -q 'coingecko-pro' health.json; then
+              echo "It is using the CoinGecko key."
+            else
+              echo "**It has no CoinGecko key yet**, so it uses the public API: prices and charts work within tight limits, and the watched wallet does not. Add the secret COINGECKO_API_KEY in Cloudflare (docs/deploy.md)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS --max-time 30 "$URL/v1/price?ids=solana" | head -c 300
+          echo

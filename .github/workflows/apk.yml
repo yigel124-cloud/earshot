@@ -1,0 +1,139 @@
+name: Android APK
+
+# Builds the installable APK on GitHub's machines, so nobody needs the Android toolchain.
+#
+#   - Every push to main that touches the app builds an APK. Download it from the run's page.
+#   - "Run workflow" with a release name, for example v1.0.0, also publishes that APK as a
+#     GitHub Release.
+#
+# The address of the CoinGecko proxy comes from the repository variable EARSHOT_PROXY_URL
+# (Settings > Secrets and variables > Actions > Variables). It is not a secret: it is built into
+# the APK. No API key is used or needed here. See docs/deploy.md.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'proxy/**'
+      - '.github/workflows/proxy.yml'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish as a release with this name, for example v1.0.0. Leave empty to only build.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROXY_URL: ${{ vars.EARSHOT_PROXY_URL }}
+      RELEASE: ${{ inputs.release }}
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the inputs
+        run: |
+          if [ -n "$RELEASE" ] && ! printf '%s' "$RELEASE" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$'; then
+            echo "::error::The release name must look like v1.0.0."
+            exit 1
+          fi
+          if [ -n "$PROXY_URL" ] && ! printf '%s' "$PROXY_URL" | grep -Eq '^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/-]*)?$'; then
+            echo "::error::EARSHOT_PROXY_URL must be an https address, for example https://earshot-proxy.example.workers.dev"
+            exit 1
+          fi
+          if [ -n "$RELEASE" ] && [ -z "$PROXY_URL" ]; then
+            echo "::error::Set the repository variable EARSHOT_PROXY_URL before publishing a release. Without it the app has no prices or charts."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check and tests
+        run: npx tsc --noEmit && npm test
+
+      - name: Point the app at the proxy
+        run: |
+          if [ -n "$PROXY_URL" ]; then
+            printf 'EXPO_PUBLIC_EARSHOT_PROXY_URL=%s\n' "$PROXY_URL" > .env
+            echo "Data comes from the proxy at $PROXY_URL" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::EARSHOT_PROXY_URL is not set, so this APK has no prices or charts. Connect and sign still work."
+            echo "**No proxy address was set.** This APK connects and signs, but shows no prices or charts. See docs/deploy.md." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Generate the Android project
+        run: npx expo prebuild -p android --no-install
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Build the release APK
+        working-directory: android
+        run: >
+          ./gradlew assembleRelease
+          -PreactNativeArchitectures=arm64-v8a,x86_64
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+          --no-daemon --stacktrace
+
+      - name: Check that the APK holds no API key
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -la "$APK"
+          if unzip -p "$APK" | strings | grep -Eq 'CG-[A-Za-z0-9]{20,}'; then
+            echo "::error::Something that looks like a CoinGecko key is inside the APK. Do not publish it."
+            exit 1
+          fi
+          NAME="earshot-${RELEASE:-build-${GITHUB_SHA::7}}.apk"
+          cp "$APK" "$NAME"
+          echo "APK_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "Built $NAME ($(du -h "$NAME" | cut -f1)) for arm64 phones and x86_64 emulators." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earshot-apk
+          path: ${{ env.APK_NAME }}
+          retention-days: 30
+
+      - name: Publish the release
+        if: inputs.release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Earshot $RELEASE for Android (arm64 phones and x86_64 emulators), signed with the debug key.
+
+          Install a Solana wallet first, for example Fake Wallet from https://github.com/solana-mobile/mobile-wallet-adapter/releases, then follow \"Try it\" in the README. Sends use devnet: test SOL with no real value."
+          if gh release view "$RELEASE" > /dev/null 2>&1; then
+            gh release upload "$RELEASE" "$APK_NAME" --clobber
+          else
+            gh release create "$RELEASE" "$APK_NAME" --target "$GITHUB_SHA" --title "Earshot $RELEASE" --notes "$NOTES"
+          fi
+          echo "Published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$RELEASE" >> "$GITHUB_STEP_SUMMARY"

@@ -224,6 +224,9 @@ With a key in `proxy/.dev.vars` (git-ignored; see `proxy/.dev.vars.example`),
 
 Deploy it: `npx wrangler deploy`, then `npx wrangler secret put COINGECKO_API_KEY`.
 
+Both the proxy and the APK can also be built by GitHub, with nothing installed locally:
+[`docs/deploy.md`](docs/deploy.md) has the steps, and the workflows are in [`.github/workflows`](.github/workflows).
+
 ## Privacy and safety
 
 - No API key in the app or the repository; the key lives only in the Worker's secret store.
