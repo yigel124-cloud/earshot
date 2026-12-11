@@ -10,7 +10,10 @@ config.cacheStores = ({ FileStore }) => [
 ]
 
 // The proxy Worker is a separate project with its own node_modules; keep Metro out of it.
-const proxyDir = path.join(__dirname, 'proxy').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\\/]+/g, '[\\\\/]')
+const proxyDir = path
+  .join(__dirname, 'proxy')
+  .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  .replace(/[\\/]+/g, '[\\\\/]')
 config.resolver.blockList = [new RegExp(`^${proxyDir}[\\\\/].*`)]
 
 module.exports = config

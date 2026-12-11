@@ -43,7 +43,10 @@ describe('resolveRoute', () => {
   })
 
   it('checks the aggregate against the timeframe for token ohlcv', () => {
-    const upstream = resolveRoute('token-ohlcv', q({ address: BONK_MINT, timeframe: 'hour', aggregate: '4', limit: '42' }))
+    const upstream = resolveRoute(
+      'token-ohlcv',
+      q({ address: BONK_MINT, timeframe: 'hour', aggregate: '4', limit: '42' }),
+    )
     expect(upstream.path).toBe(`/onchain/networks/solana/tokens/${BONK_MINT}/ohlcv/hour`)
     expect(upstream.params).toEqual({ aggregate: '4', limit: '42', currency: 'usd' })
     expect(upstream.analyst).toBe(true)
