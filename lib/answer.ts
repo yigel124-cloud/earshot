@@ -8,6 +8,7 @@ import { formatAmount, plural, spokenChange, spokenUnitPrice, spokenUsd, spokenW
 import { HELP_TEXT, type Intent } from '@/lib/intents'
 import { LAMPORTS_PER_SOL } from '@/lib/presign'
 import { assessSafety, safetyFacts } from '@/lib/safety'
+import type { SignalId } from '@/lib/signals'
 import type { Activity } from '@/lib/solana'
 import { spokenAddressEnd } from '@/lib/address'
 
@@ -34,6 +35,7 @@ export type AnswerAction =
   | { type: 'chart'; id: string; symbol: string; mint?: string; days: 1 | 7 }
   | { type: 'send'; amountLamports: number | null; recipient: string | null }
   | { type: 'airdrop' }
+  | { type: 'receive' }
 
 export interface Answer {
   text: string
@@ -70,6 +72,13 @@ export async function answer(intent: Intent, ctx: AnswerContext): Promise<Answer
     case 'airdrop':
       if (!ctx.account) return { text: NOT_CONNECTED }
       return { text: `Asking the ${ctx.cluster} faucet for 1 test SOL.`, action: { type: 'airdrop' } }
+
+    case 'receive':
+      if (!ctx.account) return { text: NOT_CONNECTED }
+      return {
+        text: 'Opening Receive: your address to scan, copy or share. Earshot tells you when money arrives.',
+        action: { type: 'receive' },
+      }
 
     case 'send':
       if (!ctx.account) return { text: NOT_CONNECTED }
@@ -145,20 +154,59 @@ export async function answer(intent: Intent, ctx: AnswerContext): Promise<Answer
       if (!ctx.account) return { text: NOT_CONNECTED }
       const activity = await ctx.getActivity()
       if (!activity.length) return { text: `This ${ctx.cluster} wallet has no transactions yet.` }
-      const lines = activity.map((item) => {
-        const when = item.time ? spokenWhen(item.time, now) : 'at an unknown time'
-        const amount = formatAmount(Math.abs(item.changeLamports) / LAMPORTS_PER_SOL)
-        const other = item.counterparty
-          ? (ctx.nameOf(item.counterparty) ?? `an address ${spokenAddressEnd(item.counterparty)}`)
-          : null
-        if (item.failed) return `A transaction ${when} failed.`
-        if (item.changeLamports > 0) return `Received ${amount} SOL${other ? ` from ${other}` : ''} ${when}.`
-        if (item.changeLamports < 0 && other) return `Sent ${amount} SOL to ${other} ${when}, including the fee.`
-        return `A transaction ${when} changed your balance by ${amount} SOL.`
-      })
+      const lines = describeActivity(activity, ctx.nameOf, now).map((line) => line.text)
       return { text: `Your last ${plural(activity.length, 'transaction')}, newest first. ${lines.join(' ')}` }
     }
   }
+}
+
+export interface ActivityLine {
+  signature: string
+  /** Received, sent, failed (critical) or no change (flat). */
+  signal: SignalId
+  /** One word for the screen: "Received", "Sent", "Failed", "No change". */
+  title: string
+  /** The rest, for the screen: "0.5 SOL from Dana at 8 PM". */
+  detail: string
+  /** The whole sentence, for speech. */
+  text: string
+}
+
+/** Recent transactions as sentences, each with the signal that marks it on screen. */
+export function describeActivity(
+  activity: Activity[],
+  nameOf: (address: string) => string | undefined,
+  now: number = Date.now(),
+): ActivityLine[] {
+  return activity.map((item) => {
+    const when = item.time ? spokenWhen(item.time, now) : 'at an unknown time'
+    const amount = formatAmount(Math.abs(item.changeLamports) / LAMPORTS_PER_SOL)
+    const other = item.counterparty
+      ? (nameOf(item.counterparty) ?? `an address ${spokenAddressEnd(item.counterparty)}`)
+      : null
+    const line = (signal: SignalId, title: string, detail: string, text: string) => ({
+      signature: item.signature,
+      signal,
+      title,
+      detail,
+      text,
+    })
+    if (item.failed) return line('critical', 'Failed', `A transaction ${when}`, `A transaction ${when} failed.`)
+    if (item.changeLamports > 0) {
+      const detail = `${amount} SOL${other ? ` from ${other}` : ''} ${when}`
+      return line('received', 'Received', detail, `Received ${detail}.`)
+    }
+    if (item.changeLamports < 0 && other) {
+      const detail = `${amount} SOL to ${other} ${when}, including the fee`
+      return line('sent', 'Sent', detail, `Sent ${detail}.`)
+    }
+    return line(
+      item.changeLamports < 0 ? 'sent' : 'flat',
+      item.changeLamports < 0 ? 'Paid out' : 'No change',
+      `${amount} SOL ${when}`,
+      `A transaction ${when} changed your balance by ${amount} SOL.`,
+    )
+  })
 }
 
 /** The chart description used after playing a chart, kept here with the other wording. */

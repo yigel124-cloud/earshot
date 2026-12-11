@@ -13,6 +13,6 @@ export class AppConfig {
   /** .skr names live on mainnet whatever cluster the app uses; reads only. */
   static mainnetRpcUrl = 'https://api.mainnet-beta.solana.com'
   static explorerTx = (signature: string) => `https://explorer.solana.com/tx/${signature}?cluster=devnet`
-  static identity: DappIdentity = { name: 'Earshot', uri: 'https://github.com/WaydeWan/earshot' }
+  static identity: DappIdentity = { name: 'Earshot', uri: 'https://github.com/yigel124-cloud/earshot' }
   static proxyUrl = proxyUrl
 }

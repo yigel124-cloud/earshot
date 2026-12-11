@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parsePaymentRequest, shortAddress, spell, spokenAddress } from '@/lib/address'
 import { assetById, findAsset } from '@/lib/assets'
-import { normalize, parseIntent } from '@/lib/intents'
+import { EXAMPLES, normalize, parseIntent } from '@/lib/intents'
 import { buildPresignSummary, parseSolAmount, type PresignInput } from '@/lib/presign'
 import { assessSafety, safetyFacts } from '@/lib/safety'
 
@@ -55,11 +55,24 @@ describe('parseIntent', () => {
     ["What's my balance", 'worth'],
     ['Read my recent transactions', 'history'],
     ['Get test SOL', 'airdrop'],
+    ['Show my address', 'receive'],
+    ['How do I receive SOL?', 'receive'],
+    ['show my QR code', 'receive'],
     ['help', 'help'],
     ['What can you do?', 'help'],
     ['blah blah', 'unknown'],
   ])('%s -> %s', (question, kind) => {
     expect(parseIntent(question).kind).toBe(kind)
+  })
+
+  it('understands every example offered on the Ask screen', () => {
+    expect(EXAMPLES.map((example) => parseIntent(example).kind)).toEqual([
+      'worth',
+      'price',
+      'chart',
+      'safety',
+      'receive',
+    ])
   })
 
   it('reads price questions with the asset and range', () => {
@@ -127,9 +140,17 @@ describe('buildPresignSummary', () => {
     expect(summary.warnings).toEqual([])
     expect(summary.spoken).toBe(
       'You are about to send 0.1 SOL, worth about $5.78, to Dana, ending in 5, capital R, 2, z. ' +
-        'Network fee: 0.000005 SOL, less than one cent. On devnet. ' +
+        'Network fee: 0.000005 SOL, less than one cent. After this, about 1.9 SOL is left. On devnet. ' +
         'To go ahead, choose Confirm and sign. Your wallet will ask you to approve.',
     )
+    expect(summary.lines.map((line) => line.label)).toEqual([
+      'Send',
+      'To',
+      'Network fee',
+      'Left after this',
+      'Price used',
+      'Network',
+    ])
   })
 
   it('asks the user to check a new address and a large share of the balance', () => {
@@ -210,5 +231,22 @@ describe('token safety', () => {
 
   it('says when there is not enough data', () => {
     expect(assessSafety(safetyFacts(info({ name: 'X' }), null)).level).toBe('not enough data')
+  })
+
+  it('names what the data does not say instead of treating it as good news', () => {
+    const report = assessSafety(
+      safetyFacts(
+        info({ name: 'Rugcoin', symbol: 'RUG', mint_authority: 'no', freeze_authority: 'no', is_honeypot: 'unknown' }),
+        {
+          data: { attributes: { total_reserve_in_usd: '250000' } },
+        },
+      ),
+    )
+    expect(report.unknowns).toEqual(['whether it is a honeypot', 'how concentrated its holders are'])
+    expect(report.spoken).toContain('Not known: whether it is a honeypot and how concentrated its holders are.')
+    // The disclaimer stays the last thing said.
+    expect(report.spoken.endsWith('This is a summary of public data, not advice.')).toBe(true)
+    expect(report.serious).toEqual([])
+    expect(report.caution).toEqual([])
   })
 })

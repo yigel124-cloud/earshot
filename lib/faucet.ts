@@ -13,7 +13,7 @@ export async function getTestSol(client: Client, owner: string, speak: (text: st
   try {
     speak('Asking the devnet faucet for 1 test SOL.')
     const signature = await requestDevnetSol(client, owner)
-    const confirmed = await waitForConfirmation(client, signature)
+    const confirmed = (await waitForConfirmation(client, signature)) === 'confirmed'
     speak(
       confirmed
         ? 'Done. 1 test SOL arrived.'

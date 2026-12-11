@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Attribution, BigButton, Body, Field, Said, Screen } from '@/components/ui'
+import { Attribution, BigButton, Body, Field, Heading, Said, Screen } from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
 import { answer, type AnswerContext } from '@/lib/answer'
 import {
@@ -15,7 +15,7 @@ import {
   getWalletBalances,
   searchCoins,
 } from '@/lib/coingecko'
-import { HELP_TEXT, parseIntent } from '@/lib/intents'
+import { EXAMPLES, HELP_TEXT, parseIntent } from '@/lib/intents'
 import { useListener } from '@/lib/listen'
 import { getTestSol } from '@/lib/faucet'
 import { getBalanceLamports, getRecentActivity } from '@/lib/solana'
@@ -80,6 +80,8 @@ export default function AskScreen() {
               to: action.recipient ?? '',
             },
           })
+        } else if (action?.type === 'receive') {
+          router.push('/receive')
         } else if (action?.type === 'airdrop' && account) {
           await getTestSol(client, account.address, speak)
           await queryClient.invalidateQueries({ queryKey: ['balance'] })
@@ -108,7 +110,7 @@ export default function AskScreen() {
 
   return (
     <Screen title="Ask" footer={<Attribution onchain />}>
-      <Body>Ask about your wallet, a price, a chart, a token’s safety, or start a send.</Body>
+      <Body>Ask about your wallet, a price, a chart or a token’s warning signs, or start a send.</Body>
       <BigButton
         label={voiceLabel}
         detail={listener.state === 'listening' ? 'Listening now' : 'Speak after the tap'}
@@ -132,7 +134,11 @@ export default function AskScreen() {
       <BigButton label="Ask" onPress={() => void ask(typed)} disabled={!typed.trim() || working} testID="ask-submit" />
       {heard ? <Body muted>You asked: {heard}</Body> : null}
       <Said text={said} onRepeat={() => void say(said)} />
-      <BigButton label="What can I ask?" onPress={() => speak(HELP_TEXT)} />
+      <Heading>Try one</Heading>
+      {EXAMPLES.map((example) => (
+        <BigButton key={example} label={example} hint="Asks this question" onPress={() => void ask(example)} />
+      ))}
+      <BigButton label="What can I ask?" detail="Hear the full list" onPress={() => speak(HELP_TEXT)} />
     </Screen>
   )
 }

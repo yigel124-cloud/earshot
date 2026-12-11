@@ -23,9 +23,29 @@ export const AIRDROP_LAMPORTS = 1_000_000_000
 /** Devnet's RPC faucet is closed; test SOL now comes from this web page (GitHub sign-in). */
 export const WEB_FAUCET_URL = 'https://faucet.solana.com'
 
+/** The newest balance reading seen for each account, kept per RPC client. */
+const newestReadings = new WeakMap<object, Map<string, { slot: bigint; lamports: number }>>()
+
+/**
+ * An account's balance in lamports. The public RPC is several servers, and one that is a little
+ * behind can answer with an older balance than the app has already shown. A reading from an
+ * earlier slot than the newest one seen is dropped, so a balance never steps back in time, and
+ * SOL that was just sent is not announced as SOL that arrived.
+ */
 export async function getBalanceLamports(client: Client, owner: string): Promise<number> {
-  const { value } = await client.rpc.getBalance(address(owner)).send()
-  return Number(value)
+  const { context, value } = await client.rpc.getBalance(address(owner)).send()
+  const lamports = Number(value)
+  if (context?.slot === undefined) return lamports
+  const slot = BigInt(context.slot)
+  let readings = newestReadings.get(client)
+  if (!readings) {
+    readings = new Map()
+    newestReadings.set(client, readings)
+  }
+  const newest = readings.get(owner)
+  if (newest && slot < newest.slot) return newest.lamports
+  readings.set(owner, { slot, lamports })
+  return lamports
 }
 
 export function transferInstruction(from: string, to: string, amountLamports: number): Instruction {
@@ -76,17 +96,32 @@ export async function requestDevnetSol(client: Client, owner: string): Promise<s
   }
 }
 
-/** Waits until a signature is confirmed, or gives up after `timeoutMs`. */
-export async function waitForConfirmation(client: Client, signature: string, timeoutMs = 45_000): Promise<boolean> {
+export type Confirmation = 'confirmed' | 'failed' | 'timeout'
+
+/**
+ * Waits until a signature is confirmed. `failed` means the network processed the transaction
+ * and rejected it; `timeout` means nothing was heard either way within `timeoutMs`.
+ */
+export async function waitForConfirmation(
+  client: Client,
+  signature: string,
+  timeoutMs = 45_000,
+  pollMs = 1500,
+): Promise<Confirmation> {
   const end = Date.now() + timeoutMs
   while (Date.now() < end) {
-    const { value } = await client.rpc.getSignatureStatuses([signature as never]).send()
-    const status = value[0]
-    if (status?.err) return false
-    if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') return true
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    try {
+      const { value } = await client.rpc.getSignatureStatuses([signature as never]).send()
+      const status = value[0]
+      if (status?.err) return 'failed'
+      if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') return 'confirmed'
+    } catch {
+      // A request that did not get through is not an answer. Keep asking until the time runs out,
+      // so a moment without signal is never reported as a transaction that failed.
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs))
   }
-  return false
+  return 'timeout'
 }
 
 export interface Activity {

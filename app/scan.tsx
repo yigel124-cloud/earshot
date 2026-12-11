@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, Vibration, View } from 'react-native'
 import { BigButton, Body, Said, Screen } from '@/components/ui'
 import { parsePaymentRequest, spokenAddressEnd } from '@/lib/address'
+import { plainSol } from '@/lib/presign'
 import { say } from '@/lib/speech'
 
 const INSTRUCTIONS =
@@ -20,6 +21,7 @@ export default function ScanScreen() {
   const [said, setSaid] = useState('')
   const done = useRef(false)
   const wrongCodes = useRef(0)
+  const tokenCodes = useRef('')
 
   const speak = (text: string) => {
     setSaid(text)
@@ -43,13 +45,32 @@ export default function ScanScreen() {
       if (wrongCodes.current === 1) speak('That code is not a Solana address. Keep looking.')
       return
     }
+    if (request.splToken && params.for !== 'contact') {
+      // Earshot sends SOL only. Filling in a token request as SOL would send the wrong asset.
+      if (tokenCodes.current !== result.data) {
+        tokenCodes.current = result.data
+        speak('That code asks for a token payment, not SOL. Earshot sends SOL only for now. Keep looking, or cancel.')
+      }
+      return
+    }
     done.current = true
     Vibration.vibrate(250)
     const amount =
-      request.amount !== undefined ? ` It asks for ${request.amount} ${request.splToken ? 'tokens' : 'SOL'}.` : ''
-    speak(`Found an address ${spokenAddressEnd(request.recipient)}.${amount}`)
-    const target = params.for === 'contact' ? '/contacts' : '/send'
-    router.dismissTo({ pathname: target, params: { address: request.recipient } })
+      request.amount !== undefined && !request.splToken ? ` It asks for ${plainSol(request.amount)} SOL.` : ''
+    const label = request.label ? ` It calls itself ${request.label}.` : ''
+    speak(`Found an address ${spokenAddressEnd(request.recipient)}.${amount}${label}`)
+    if (params.for === 'contact') {
+      router.dismissTo({ pathname: '/contacts', params: { address: request.recipient } })
+      return
+    }
+    router.dismissTo({
+      pathname: '/send',
+      params: {
+        address: request.recipient,
+        sol: request.amount !== undefined ? plainSol(request.amount) : '',
+        label: request.label ?? '',
+      },
+    })
   }
 
   if (!permission) {

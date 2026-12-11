@@ -1,6 +1,7 @@
 // Accessibility audit of every screen. Renders each one with the real components (only the
 // wallet transport, the network and native audio/speech/camera modules are replaced) and checks
-// every control a TalkBack user can act on:
+// every control a TalkBack user can act on, including the chart, which is one adjustable
+// control for touch and for TalkBack:
 //
 //   - it has an accessible name (accessibilityLabel, or text inside it),
 //   - it has a role, so TalkBack says "button", "link", "radio button" and so on,
@@ -83,9 +84,11 @@ import ChartScreen from '@/app/chart'
 import ContactsScreen from '@/app/contacts'
 import HomeScreen from '@/app/index'
 import PortfolioScreen from '@/app/portfolio'
+import ReceiveScreen from '@/app/receive'
 import ScanScreen from '@/app/scan'
 import SendScreen from '@/app/send'
 import SettingsScreen from '@/app/settings'
+import SignalsScreen from '@/app/signals'
 
 type Node = {
   type: string
@@ -199,13 +202,15 @@ afterAll(() => {
 
 describe('every control is named, has a role and a 48 dp target', () => {
   it.each([
-    ['Home', <HomeScreen key="home" />, 'Ask a question'],
-    ['Ask', <AskScreen key="ask" />, 'What can I ask?'],
+    ['Home', <HomeScreen key="home" />, 'Hear a chart'],
+    ['Ask', <AskScreen key="ask" />, 'What can I ask'],
     ['Chart', <ChartScreen key="chart" />, 'Play chart'],
-    ['Portfolio', <PortfolioScreen key="portfolio" />, 'Get test SOL'],
+    ['Portfolio', <PortfolioScreen key="portfolio" />, 'Recent activity'],
+    ['Receive', <ReceiveScreen key="receive" />, 'Hear my address'],
     ['Contacts', <ContactsScreen key="contacts" />, 'Save contact'],
     ['Scan', <ScanScreen key="scan" />, 'Cancel'],
-    ['Settings', <SettingsScreen key="settings" />, 'Verify this wallet'],
+    ['Settings', <SettingsScreen key="settings" />, 'Signals guide'],
+    ['Signals guide', <SignalsScreen key="signals" />, 'Money arrived'],
     ['Send', <SendScreen key="send" />, 'Review'],
   ] as const)('%s', async (name, element, ready) => {
     const findings = await screenAudit(name, element, ready)

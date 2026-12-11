@@ -12,6 +12,7 @@ export type Intent =
   | { kind: 'worth' }
   | { kind: 'history' }
   | { kind: 'airdrop' }
+  | { kind: 'receive' }
   | { kind: 'price'; asset?: Asset; query?: string; days: Days }
   | { kind: 'chart'; asset?: Asset; query?: string; days: Days }
   | { kind: 'safety'; asset?: Asset; query?: string }
@@ -105,6 +106,8 @@ export function parseIntent(raw: string): Intent {
 
   if (/\b(airdrop|faucet|test sol|devnet sol|free sol|get sol)\b/.test(text)) return { kind: 'airdrop' }
 
+  if (/\b(receive|get paid|my (address|qr|qr code|code)|deposit)\b/.test(text)) return { kind: 'receive' }
+
   if (
     /\b(transactions?|history|activity|recent (sends?|payments?|transfers?)|last (\d+ )?(sends?|payments?|transfers?))\b/.test(
       text,
@@ -152,7 +155,16 @@ export function parseIntent(raw: string): Intent {
 }
 
 export const HELP_TEXT =
-  'You can ask: What is my wallet worth? How is SOL doing today? Play the SOL chart for this week. Is BONK safe? Read my recent transactions. Send 0.1 SOL to Dana. Get test SOL.'
+  'You can ask: What is my wallet worth? How is SOL doing today? Play the SOL chart for this week. Is BONK safe? Read my recent transactions. Send 0.1 SOL to Dana. Show my address. Get test SOL.'
+
+/** Questions offered as one-tap examples on the Ask screen. Each is checked against the grammar in the tests. */
+export const EXAMPLES = [
+  'What is my wallet worth?',
+  'How is SOL doing today?',
+  'Play the SOL chart for this week',
+  'Is BONK safe?',
+  'Show my address',
+]
 
 /** Words that help speech recognition with token names. */
 export const CONTEXT_STRINGS = ['Solana', 'SOL', 'Seeker', 'SKR', 'BONK', 'Jupiter', 'USDC', 'airdrop', 'devnet']

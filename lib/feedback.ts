@@ -3,10 +3,10 @@
 // the words stay.
 
 import { Vibration } from 'react-native'
-import { playWav } from '@/lib/audio'
+import { playWav, stopSound } from '@/lib/audio'
 import { SIGNALS, soundLength, type SignalId } from '@/lib/signals'
 import { notesToWav } from '@/lib/sonify'
-import { say } from '@/lib/speech'
+import { say, stopSpeaking } from '@/lib/speech'
 
 let soundsOn = true
 
@@ -28,8 +28,27 @@ export async function signal(id: SignalId): Promise<void> {
   }
 }
 
-/** A signal, then the words that explain it. */
+/** Counts announcements, so one that is still playing its sound can tell it has been replaced. */
+let newest = 0
+
+/**
+ * A signal, then the words that explain it. A newer announcement replaces an older one that has
+ * not reached its words yet: "confirmed" is never followed by a late "waiting for confirmation".
+ */
 export async function announce(id: SignalId, text: string): Promise<void> {
+  newest += 1
+  const mine = newest
   await signal(id)
+  if (mine !== newest) return
   await say(text)
+}
+
+/**
+ * Stops Earshot's own sound and voice and drops words still waiting behind a signal. Called
+ * before the wallet app opens, so Earshot does not talk over the wallet's own screen.
+ */
+export function quiet(): void {
+  newest += 1
+  stopSound()
+  stopSpeaking()
 }

@@ -1,64 +1,31 @@
-import Clipboard from '@react-native-clipboard/clipboard'
 import Constants from 'expo-constants'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Linking } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Attribution, BigButton, Body, Choice, Field, Heading, Said, Screen } from '@/components/ui'
+import { BigButton, Body, Choice, Heading, Said, Screen } from '@/components/ui'
 import { AppConfig } from '@/constants/app-config'
-import { isSolanaAddress, spokenAddressEnd } from '@/lib/address'
-import { walletProblem } from '@/lib/hooks'
-import { asSkrName, resolveSkr } from '@/lib/skr'
+import { spokenAddressEnd } from '@/lib/address'
 import { say } from '@/lib/speech'
 import { useStore } from '@/lib/store'
 
 export default function SettingsScreen() {
+  const router = useRouter()
   const { settings, updateSettings } = useStore()
-  const { account, disconnect, signIn } = useSeekerWallet()
-  const [watch, setWatch] = useState(settings.watchAddress ?? '')
+  const { account, disconnect } = useSeekerWallet()
   const [said, setSaid] = useState('')
-  const [busy, setBusy] = useState(false)
 
   const speak = (text: string) => {
     setSaid(text)
     void say(text)
   }
 
-  async function saveWatch() {
-    const text = watch.trim()
-    if (!text) {
-      updateSettings({ watchAddress: null })
-      speak('Watched address removed.')
-      return
-    }
-    let target: string | null = isSolanaAddress(text) ? text : null
-    const skr = target ? null : asSkrName(text)
-    if (!target && skr) target = await resolveSkr(skr).catch(() => null)
-    if (!target) {
-      speak('That is not a Solana address or a registered .skr name.')
-      return
-    }
-    updateSettings({ watchAddress: target })
-    speak(`Watching the mainnet wallet ${spokenAddressEnd(target)}. Earshot only reads it.`)
-  }
-
-  async function verifyWallet() {
-    setBusy(true)
-    try {
-      const result = await signIn({ statement: 'Prove to Earshot that you control this wallet. This costs nothing.' })
-      speak(`Signed. Your wallet proved it controls the address ${spokenAddressEnd(String(result.address))}.`)
-    } catch (error) {
-      const problem = walletProblem(error)
-      if (problem) speak(problem)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <Screen title="Settings and about" footer={<Attribution onchain />}>
-      <Heading>Voice</Heading>
+    <Screen title="Settings">
+      <Heading>Sound and voice</Heading>
       <Choice
         label="Who speaks"
+        caption
         value={settings.voiceMode}
         onChange={(voiceMode) => updateSettings({ voiceMode })}
         options={[
@@ -68,6 +35,7 @@ export default function SettingsScreen() {
       />
       <Choice
         label="Earshot voice speed"
+        caption
         value={String(settings.speechRate)}
         onChange={(rate) => updateSettings({ speechRate: Number(rate) })}
         options={[
@@ -76,72 +44,68 @@ export default function SettingsScreen() {
           { value: '1.3', label: 'Faster' },
         ]}
       />
+      <Choice
+        label="Signal sounds"
+        caption
+        value={settings.signalSounds ? 'on' : 'off'}
+        onChange={(value) => updateSettings({ signalSounds: value === 'on' })}
+        options={[
+          { value: 'on', label: 'Sounds on' },
+          { value: 'off', label: 'Vibration only' },
+        ]}
+      />
       <BigButton label="Test the voice" onPress={() => speak('This is how Earshot sounds.')} />
 
       <Heading>Display</Heading>
       <Choice
         label="Colours"
-        value={settings.highContrast ? 'contrast' : 'standard'}
-        onChange={(value) => updateSettings({ highContrast: value === 'contrast' })}
+        caption
+        value={settings.highContrast ? 'dark' : 'light'}
+        onChange={(value) => updateSettings({ highContrast: value === 'dark' })}
         options={[
-          { value: 'contrast', label: 'High contrast' },
-          { value: 'standard', label: 'Standard' },
+          { value: 'dark', label: 'Dark, high contrast' },
+          { value: 'light', label: 'Light' },
         ]}
+      />
+      <Body muted>
+        Text follows your phone’s font size. Neither palette uses red against green, and nothing is shown by colour
+        alone.
+      </Body>
+      <BigButton
+        label="Signals guide"
+        detail="Every shape, sound and vibration, and how they look with different colour vision"
+        onPress={() => router.push('/signals')}
+        testID="open-signals"
       />
 
       <Heading>Wallet</Heading>
+      <Body>
+        {account
+          ? `Connected on ${AppConfig.clusterName}, ${spokenAddressEnd(account.address)}.`
+          : 'No wallet connected. Connect from the home screen.'}
+      </Body>
+      <BigButton label="Contacts" detail="Names for addresses" onPress={() => router.push('/contacts')} />
       {account ? (
-        <>
-          <Body>
-            Connected on {AppConfig.clusterName}, {spokenAddressEnd(account.address)}.
-          </Body>
-          <BigButton
-            label="Verify this wallet"
-            detail="Signs a free message, nothing is sent"
-            busy={busy}
-            onPress={() => void verifyWallet()}
-            testID="verify-wallet"
-          />
-          <BigButton
-            label="Copy my address"
-            detail="To receive SOL or get test SOL"
-            onPress={() => {
-              Clipboard.setString(account.address)
-              speak(`Copied your address, ${spokenAddressEnd(account.address)}.`)
-            }}
-          />
-          <BigButton
-            label="Disconnect"
-            variant="danger"
-            onPress={() => void disconnect().then(() => speak('Disconnected.'))}
-          />
-        </>
-      ) : (
-        <Body>No wallet connected. Connect from the home screen.</Body>
-      )}
+        <BigButton
+          label="Disconnect"
+          variant="danger"
+          onPress={() => void disconnect().then(() => speak('Disconnected.'))}
+          testID="disconnect"
+        />
+      ) : null}
 
       <Said text={said} />
 
-      <Heading>Watched mainnet wallet</Heading>
-      <Body muted>Optional. Earshot reads what this address holds, priced by CoinGecko. It never signs for it.</Body>
-      <Field
-        label="Mainnet address or .skr name"
-        value={watch}
-        onChangeText={setWatch}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-      <BigButton label="Save watched address" onPress={() => void saveWatch()} />
-
       <Heading>About</Heading>
       <Body>
-        Earshot is a Solana wallet companion for blind and low-vision people who use TalkBack. It speaks balances and
-        prices, plays price charts as sound and vibration, and reads every send back in full before your wallet signs.
+        Earshot is a Solana wallet companion for people who are blind, have low vision or do not see every colour. It
+        speaks balances and prices, plays price charts as sound and vibration, draws them without relying on colour,
+        reads every send back in full before your wallet signs, and tells you when money arrives.
       </Body>
       <Body>
-        Prices, charts, token safety signals and wallet holdings come from the CoinGecko API, through Earshot’s own
-        server, so no API key is stored in the app. Wallet actions use Solana Mobile’s Seeker Connect and Mobile Wallet
-        Adapter: Earshot never sees your keys, and sends only happen after you approve them in your wallet.
+        Prices, charts, token data and wallet holdings come from the CoinGecko API, through Earshot’s own server, so no
+        API key is stored in the app. Wallet actions use Solana Mobile’s Seeker Connect and Mobile Wallet Adapter:
+        Earshot never sees your keys, and sends only happen after you approve them in your wallet.
       </Body>
       <Body>
         Earshot has no account and no tracking. Questions you speak go to your phone’s speech recognition service.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { answer, chartAnswer, type AnswerContext } from '@/lib/answer'
+import { answer, chartAnswer, describeActivity, type AnswerContext } from '@/lib/answer'
 import { assetById } from '@/lib/assets'
 import type { Candle } from '@/lib/chart'
 import { parseIntent } from '@/lib/intents'
@@ -140,6 +140,43 @@ describe('answer', () => {
     expect((await answer(parseIntent('read my history'), ctx({ account: null }))).text).toContain(
       'No wallet is connected',
     )
+    expect((await answer(parseIntent('show my address'), ctx({ account: null }))).text).toContain(
+      'No wallet is connected',
+    )
+  })
+
+  it('opens Receive when asked for the address', async () => {
+    const result = await answer(parseIntent('Show my address'), ctx())
+    expect(result.action).toEqual({ type: 'receive' })
+    expect(result.text).toContain('Earshot tells you when money arrives')
+  })
+})
+
+describe('describeActivity', () => {
+  it('marks each transaction as received, sent, failed or unchanged', () => {
+    const lines = describeActivity(
+      [
+        { signature: 'a', time: now - 3_600_000, changeLamports: 500_000_000, counterparty: DANA, failed: false },
+        { signature: 'b', time: now - 7_200_000, changeLamports: -100_005_000, counterparty: DANA, failed: false },
+        { signature: 'c', time: now - 9_000_000, changeLamports: -5000, counterparty: null, failed: true },
+        { signature: 'd', time: null, changeLamports: -5000, counterparty: null, failed: false },
+        { signature: 'e', time: now - 10_800_000, changeLamports: 0, counterparty: null, failed: false },
+      ],
+      (address) => (address === DANA ? 'Dana' : undefined),
+      now,
+    )
+    expect(lines.map((line) => line.signal)).toEqual(['received', 'sent', 'critical', 'sent', 'flat'])
+    expect(lines.map((line) => line.title)).toEqual(['Received', 'Sent', 'Failed', 'Paid out', 'No change'])
+    expect(lines[0]).toEqual({
+      signature: 'a',
+      signal: 'received',
+      title: 'Received',
+      detail: '0.5 SOL from Dana at 8 PM',
+      text: 'Received 0.5 SOL from Dana at 8 PM.',
+    })
+    expect(lines[1].detail).toBe('0.100005 SOL to Dana at 7 PM, including the fee')
+    expect(lines[2].text).toBe('A transaction at 6:30 PM failed.')
+    expect(lines[3].text).toBe('A transaction at an unknown time changed your balance by 0.000005 SOL.')
   })
 })
 

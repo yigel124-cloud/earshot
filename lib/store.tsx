@@ -4,6 +4,9 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { configureFeedback } from '@/lib/feedback'
+import type { RecentSend } from '@/lib/presign'
+import type { Arrival } from '@/lib/receive'
 import { configureSpeech, type VoiceMode } from '@/lib/speech'
 
 export interface Contact {
@@ -14,12 +17,21 @@ export interface Contact {
 export interface Settings {
   voiceMode: VoiceMode
   speechRate: number
+  /** True for the dark, high-contrast palette (the default); false for the light one. */
   highContrast: boolean
+  /** Whether signals play their sound. Their vibration and their words stay either way. */
+  signalSounds: boolean
   /** Optional mainnet address whose holdings Earshot reads out (read only). */
   watchAddress: string | null
 }
 
-const DEFAULT_SETTINGS: Settings = { voiceMode: 'auto', speechRate: 1, highContrast: true, watchAddress: null }
+const DEFAULT_SETTINGS: Settings = {
+  voiceMode: 'auto',
+  speechRate: 1,
+  highContrast: true,
+  signalSounds: true,
+  watchAddress: null,
+}
 
 const KEYS = { settings: 'earshot.settings.v1', contacts: 'earshot.contacts.v1', sentTo: 'earshot.sent-to.v1' }
 
@@ -31,7 +43,12 @@ interface StoreValue {
   saveContact: (contact: Contact) => void
   removeContact: (address: string) => void
   sentTo: string[]
-  rememberSend: (address: string) => void
+  /** The last send from this session, so an accidental repeat can be questioned. */
+  lastSend: RecentSend | null
+  rememberSend: (address: string, lamports?: number) => void
+  /** Payments noticed since the app was opened, newest first. Not kept after it closes. */
+  arrivals: Arrival[]
+  addArrival: (arrival: Arrival) => void
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -64,6 +81,8 @@ export function StoreProvider({ children }: PropsWithChildren) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
   const [contacts, setContacts] = useState<Contact[]>([])
   const [sentTo, setSentTo] = useState<string[]>([])
+  const [lastSend, setLastSend] = useState<RecentSend | null>(null)
+  const [arrivals, setArrivals] = useState<Arrival[]>([])
 
   useEffect(() => {
     let alive = true
@@ -86,6 +105,10 @@ export function StoreProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     configureSpeech({ mode: settings.voiceMode, rate: settings.speechRate })
   }, [settings.voiceMode, settings.speechRate])
+
+  useEffect(() => {
+    configureFeedback({ sounds: settings.signalSounds })
+  }, [settings.signalSounds])
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((current) => {
@@ -114,7 +137,8 @@ export function StoreProvider({ children }: PropsWithChildren) {
     })
   }, [])
 
-  const rememberSend = useCallback((address: string) => {
+  const rememberSend = useCallback((address: string, lamports?: number) => {
+    if (lamports !== undefined) setLastSend({ address, lamports, at: Date.now() })
     setSentTo((current) => {
       if (current.includes(address)) return current
       const next = [...current, address].slice(-200)
@@ -123,9 +147,37 @@ export function StoreProvider({ children }: PropsWithChildren) {
     })
   }, [])
 
+  const addArrival = useCallback((arrival: Arrival) => {
+    setArrivals((current) => [arrival, ...current].slice(0, 10))
+  }, [])
+
   const value = useMemo(
-    () => ({ ready, settings, updateSettings, contacts, saveContact, removeContact, sentTo, rememberSend }),
-    [ready, settings, updateSettings, contacts, saveContact, removeContact, sentTo, rememberSend],
+    () => ({
+      ready,
+      settings,
+      updateSettings,
+      contacts,
+      saveContact,
+      removeContact,
+      sentTo,
+      lastSend,
+      rememberSend,
+      arrivals,
+      addArrival,
+    }),
+    [
+      ready,
+      settings,
+      updateSettings,
+      contacts,
+      saveContact,
+      removeContact,
+      sentTo,
+      lastSend,
+      rememberSend,
+      arrivals,
+      addArrival,
+    ],
   )
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

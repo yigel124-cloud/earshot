@@ -2,7 +2,24 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { Attribution, BigButton, Body, Choice, Field, Heading, Said, Screen, useTheme } from '@/components/ui'
+import { PriceChart } from '@/components/price-chart'
+import {
+  Attribution,
+  BigButton,
+  Body,
+  Card,
+  Choice,
+  Delta,
+  Field,
+  Half,
+  Heading,
+  Mark,
+  Row,
+  Said,
+  Screen,
+  useTheme,
+} from '@/components/ui'
+import { type as sizes } from '@/constants/theme'
 import { isSolanaAddress } from '@/lib/address'
 import { chartAnswer } from '@/lib/answer'
 import { ASSETS, assetById, assetByMint } from '@/lib/assets'
@@ -17,8 +34,9 @@ import {
   getTokenInfo,
   searchCoins,
 } from '@/lib/coingecko'
-import { formatPercent, formatUsd } from '@/lib/format'
-import { assessSafety, safetyFacts } from '@/lib/safety'
+import { formatUsd, spokenChange } from '@/lib/format'
+import { assessSafety, safetyFacts, type SafetyReport } from '@/lib/safety'
+import type { SignalId } from '@/lib/signals'
 import { sonify, tone, vibrationPattern } from '@/lib/sonify'
 import { say, stopSpeaking } from '@/lib/speech'
 
@@ -29,6 +47,15 @@ interface Target {
   id: string | null
   symbol: string
   mint?: string
+}
+
+// A check that finds little gets the neutral mark, never the tick: Earshot reports what the
+// public data shows and does not approve a token.
+const LEVEL_SIGNAL: Record<SafetyReport['level'], SignalId> = {
+  'serious warning signs': 'critical',
+  'some warning signs': 'caution',
+  'few warning signs': 'flat',
+  'not enough data': 'unknown',
 }
 
 export default function ChartScreen() {
@@ -47,7 +74,9 @@ export default function ChartScreen() {
   const [picked, setPicked] = useState<number | null>(null)
   const [search, setSearch] = useState('')
   const [checking, setChecking] = useState(false)
+  const [report, setReport] = useState<SafetyReport | null>(null)
   const autoplayed = useRef(false)
+  const lastTone = useRef(0)
 
   const speak = (text: string) => {
     setSaid(text)
@@ -72,6 +101,12 @@ export default function ChartScreen() {
     [],
   )
 
+  function show(next: Target) {
+    setTarget(next)
+    setPicked(null)
+    setReport(null)
+  }
+
   async function play() {
     if (!sound || playing) return
     setPlaying(true)
@@ -95,11 +130,17 @@ export default function ChartScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sound, params.play])
 
-  function step(delta: number) {
+  /** Moves the cursor to a candle and plays its note, when it is a different candle. */
+  function pick(next: number) {
     if (!data.length || !sound) return
-    const next = Math.min(data.length - 1, Math.max(0, index + delta))
-    setPicked(next)
-    void playWav(tone(sound.pitches[next]), 'step')
+    const clamped = Math.min(data.length - 1, Math.max(0, next))
+    if (clamped === index && picked !== null) return
+    setPicked(clamped)
+    // A fast drag crosses many candles; let each note start before the next one replaces it.
+    const now = Date.now()
+    if (now - lastTone.current < 70) return
+    lastTone.current = now
+    void playWav(tone(sound.pitches[clamped]), 'step')
   }
 
   async function findOther() {
@@ -115,8 +156,7 @@ export default function ChartScreen() {
         void speak(`I could not find ${query} on CoinGecko.`)
         return
       }
-      setTarget({ id: hit.id, symbol: hit.symbol, mint: assetById(hit.id)?.mint })
-      setPicked(null)
+      show({ id: hit.id, symbol: hit.symbol, mint: assetById(hit.id)?.mint })
       void speak(`Showing ${hit.name}, ${hit.symbol}.`)
     } catch (error) {
       void speak(error instanceof DataError ? error.message : 'Search failed. Try again.')
@@ -127,8 +167,7 @@ export default function ChartScreen() {
   async function showAddress(mint: string) {
     const known = assetByMint(mint)
     if (known) {
-      setTarget({ id: known.id, symbol: known.symbol, mint })
-      setPicked(null)
+      show({ id: known.id, symbol: known.symbol, mint })
       void speak(`Showing ${known.name}, ${known.symbol}.`)
       return
     }
@@ -137,8 +176,7 @@ export default function ChartScreen() {
       const name = token.data?.attributes?.name || 'this token'
       const symbol = token.data?.attributes?.symbol || 'Token'
       const label = name.toLowerCase() === symbol.toLowerCase() ? symbol : `${name}, ${symbol}`
-      setTarget({ id: null, symbol, mint })
-      setPicked(null)
+      show({ id: null, symbol, mint })
       void speak(`Showing ${label}, from its most traded pool on GeckoTerminal.`)
     } catch (error) {
       if (error instanceof DataError && error.status === 404) {
@@ -149,28 +187,30 @@ export default function ChartScreen() {
     }
   }
 
-  async function checkSafety() {
+  async function checkToken() {
     setChecking(true)
     try {
       const mint = target.mint ?? (target.id ? await getSolanaMint(target.id) : null)
       if (!mint) {
-        void speak(`${target.symbol} is not a Solana token, so there is no onchain safety data for it.`)
+        setReport(null)
+        void speak(`${target.symbol} is not a Solana token, so there is no onchain data to check.`)
         return
       }
       const [info, token] = await Promise.all([getTokenInfo(mint), getToken(mint).catch(() => null)])
-      void speak(assessSafety(safetyFacts(info, token)).spoken)
+      const next = assessSafety(safetyFacts(info, token))
+      setReport(next)
+      setSaid('')
+      void say(next.spoken)
     } catch (error) {
-      void speak(error instanceof DataError ? error.message : 'Could not load safety data. Try again.')
+      void speak(error instanceof DataError ? error.message : 'Could not load the token data. Try again.')
     } finally {
       setChecking(false)
     }
   }
 
-  const closes = data.map((c) => c.c)
-  const min = Math.min(...closes)
-  const max = Math.max(...closes)
   const last = data[data.length - 1]
   const change = data.length ? (last.c / data[0].o - 1) * 100 : 0
+  const range = days === 7 ? '7 days' : '24 hours'
   const pointText = data.length ? describeCandle(data, index, target.symbol) : ''
 
   return (
@@ -180,8 +220,7 @@ export default function ChartScreen() {
         value={target.id ?? ''}
         onChange={(id) => {
           const asset = assetById(id)!
-          setTarget({ id: asset.id, symbol: asset.symbol, mint: asset.mint })
-          setPicked(null)
+          show({ id: asset.id, symbol: asset.symbol, mint: asset.mint })
         }}
         options={ASSETS.filter((a) => QUICK.includes(a.id)).map((a) => ({ value: a.id, label: a.symbol }))}
       />
@@ -207,33 +246,22 @@ export default function ChartScreen() {
         <>
           <View
             accessible
-            accessibilityLabel={`${target.symbol} now ${formatUsd(last.c)}, ${formatPercent(change)} over ${days === 7 ? '7 days' : '24 hours'}`}
+            accessibilityLabel={`${target.symbol} now ${formatUsd(last.c)}, ${spokenChange(change)} over ${range}`}
             style={styles.priceRow}
           >
             <Text style={[styles.price, { color: theme.text }]}>{formatUsd(last.c)}</Text>
-            <Text style={[styles.change, { color: change >= 0 ? theme.ok : theme.danger }]}>
-              {change >= 0 ? '▲' : '▼'} {formatPercent(change)}
-            </Text>
+            <Delta pct={change} suffix={` in ${range}`} large />
           </View>
 
-          <View
-            style={[styles.spark, { borderColor: theme.border }]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {data.map((candle, i) => (
-              <View
-                key={candle.t}
-                style={{
-                  flex: 1,
-                  marginHorizontal: 0.5,
-                  height: `${max > min ? 8 + ((candle.c - min) / (max - min)) * 92 : 50}%`,
-                  backgroundColor: i === index ? theme.accent : theme.text,
-                  opacity: i === index ? 1 : 0.55,
-                }}
-              />
-            ))}
-          </View>
+          <PriceChart
+            candles={data}
+            index={index}
+            onPick={pick}
+            onStep={(delta) => pick(index + delta)}
+            label={`${target.symbol} chart, point ${index + 1} of ${data.length}`}
+            value={pointText}
+            startLabel={`${range} ago`}
+          />
 
           <BigButton
             label={playing ? 'Playing…' : 'Play chart'}
@@ -245,39 +273,32 @@ export default function ChartScreen() {
             testID="play-chart"
           />
 
-          <Heading>Explore point by point</Heading>
-          <View
-            accessible
-            accessibilityRole="adjustable"
-            accessibilityLabel={`${target.symbol} chart, point ${index + 1} of ${data.length}`}
-            accessibilityHint="Swipe up or down to move through the chart. Each point plays its note."
-            accessibilityValue={{ text: pointText }}
-            accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-            onAccessibilityAction={(event) => step(event.nativeEvent.actionName === 'increment' ? 1 : -1)}
-            style={[styles.explorer, { borderColor: theme.accent, backgroundColor: theme.surface }]}
-          >
-            <Text style={[styles.pointText, { color: theme.text }]}>
-              Point {index + 1} of {data.length}: {pointText}
+          <Card label={`Point ${index + 1} of ${data.length}: ${pointText}`}>
+            <Text style={[styles.pointCaption, { color: theme.muted }]}>
+              Point {index + 1} of {data.length}
             </Text>
-          </View>
-          <View style={styles.row}>
-            <View style={styles.half}>
-              <BigButton label="Earlier" onPress={() => step(-1)} disabled={index === 0} />
-            </View>
-            <View style={styles.half}>
-              <BigButton label="Later" onPress={() => step(1)} disabled={index >= data.length - 1} />
-            </View>
-          </View>
+            <Text style={[styles.pointText, { color: theme.text }]}>{pointText}</Text>
+          </Card>
+          <Row>
+            <Half>
+              <BigButton label="Earlier" onPress={() => pick(index - 1)} disabled={index === 0} />
+            </Half>
+            <Half>
+              <BigButton label="Later" onPress={() => pick(index + 1)} disabled={index >= data.length - 1} />
+            </Half>
+          </Row>
 
           <BigButton
-            label="Is it safe?"
-            detail="Onchain warning signs from GeckoTerminal"
+            label="Check this token"
+            detail="Warning signs in GeckoTerminal’s onchain data"
             busy={checking}
-            onPress={() => void checkSafety()}
+            onPress={() => void checkToken()}
+            testID="check-token"
           />
         </>
       ) : null}
 
+      {report ? <TokenReport report={report} onRepeat={() => void say(report.spoken)} /> : null}
       <Said text={said} onRepeat={() => void say(said)} />
 
       <Field
@@ -293,13 +314,43 @@ export default function ChartScreen() {
   )
 }
 
+/** The token check on screen: each finding with the shape of how serious it is. */
+function TokenReport({ report, onRepeat }: { report: SafetyReport; onRepeat: () => void }) {
+  const theme = useTheme()
+  const rows: { signal: SignalId; text: string }[] = [
+    ...report.serious.map((text) => ({ signal: 'critical' as const, text })),
+    ...report.caution.map((text) => ({ signal: 'caution' as const, text })),
+    ...report.facts.map((text) => ({ signal: 'flat' as const, text })),
+    ...report.unknowns.map((text) => ({ signal: 'unknown' as const, text: `Not known: ${text}.` })),
+  ]
+  const title = report.level.charAt(0).toUpperCase() + report.level.slice(1)
+  return (
+    <>
+      <Heading>Token check</Heading>
+      <Card label={report.spoken}>
+        <View style={styles.fact}>
+          <Mark signal={LEVEL_SIGNAL[report.level]} size={28} />
+          <Text style={[styles.level, { color: theme.text }]}>{title}</Text>
+        </View>
+        {rows.map((row) => (
+          <View key={row.text} style={styles.fact}>
+            <Mark signal={row.signal} size={20} />
+            <Text style={[styles.factText, { color: theme.text }]}>{row.text}</Text>
+          </View>
+        ))}
+        <Text style={[styles.pointCaption, { color: theme.muted }]}>A summary of public data, not advice.</Text>
+      </Card>
+      <BigButton label="Hear the token check" onPress={onRepeat} />
+    </>
+  )
+}
+
 const styles = StyleSheet.create({
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' },
+  priceRow: { flexDirection: 'row', alignItems: 'center', columnGap: 16, rowGap: 4, flexWrap: 'wrap' },
   price: { fontSize: 40, fontWeight: '800' },
-  change: { fontSize: 24, fontWeight: '800' },
-  spark: { height: 120, flexDirection: 'row', alignItems: 'flex-end', borderBottomWidth: 2, paddingHorizontal: 2 },
-  explorer: { borderWidth: 3, borderRadius: 16, padding: 16, minHeight: 64, justifyContent: 'center' },
-  pointText: { fontSize: 20, fontWeight: '600' },
-  row: { flexDirection: 'row', gap: 12 },
-  half: { flex: 1 },
+  pointCaption: { fontSize: sizes.small, fontWeight: '700' },
+  pointText: { fontSize: sizes.body, fontWeight: '600', lineHeight: sizes.body * 1.35 },
+  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 4 },
+  level: { fontSize: sizes.button, fontWeight: '800', flex: 1 },
+  factText: { fontSize: sizes.body, lineHeight: sizes.body * 1.35, fontWeight: '600', flex: 1 },
 })

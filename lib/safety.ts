@@ -29,8 +29,13 @@ export interface SafetyReport {
   level: SafetyLevel
   /** Reasons, most serious first. */
   reasons: string[]
+  /** The serious reasons on their own, and the milder ones. */
+  serious: string[]
+  caution: string[]
   /** Neutral facts that are not warnings. */
   facts: string[]
+  /** What the data does not say. Missing data is never read as good news. */
+  unknowns: string[]
   spoken: string
 }
 
@@ -125,6 +130,12 @@ export function assessSafety(facts: SafetyFacts): SafetyReport {
   const known = [facts.mintAuthority, facts.freezeAuthority, facts.liquidityUsd, facts.top10Pct, facts.gtScore].filter(
     (value) => value !== null,
   ).length
+  const unknowns: string[] = []
+  if (facts.mintAuthority === null) unknowns.push('whether more of it can be minted')
+  if (facts.freezeAuthority === null) unknowns.push('whether holders’ tokens can be frozen')
+  if (facts.honeypot === null) unknowns.push('whether it is a honeypot')
+  if (facts.top10Pct === null) unknowns.push('how concentrated its holders are')
+  if (facts.liquidityUsd === null) unknowns.push('how much liquidity it has')
   const level: SafetyLevel = serious.length
     ? 'serious warning signs'
     : caution.length
@@ -143,9 +154,16 @@ export function assessSafety(facts: SafetyFacts): SafetyReport {
     ...serious,
     ...caution,
     ...notes,
+    ...(unknowns.length ? [`Not known: ${listOf(unknowns)}.`] : []),
     'This is a summary of public data, not advice.',
   ].join(' ')
-  return { level, reasons: [...serious, ...caution], facts: notes, spoken }
+  return { level, reasons: [...serious, ...caution], serious, caution, facts: notes, unknowns, spoken }
+}
+
+/** "a", "a and b", "a, b and c". */
+function listOf(items: string[]): string {
+  if (items.length <= 1) return items.join('')
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
 }
 
 /** One-line liquidity text for display. */

@@ -1,46 +1,83 @@
-// Two palettes. High contrast (the default) is white and yellow on black: every text and
-// control pair passes WCAG AAA (7:1). Standard is a light palette that passes AA at least.
-// Sizes are generous and all text scales with the system font size.
+// Two palettes, and the same rules for both.
+//
+// Dark (the default) is white and yellow on black: every text and control pair passes WCAG AAA
+// (7:1). Light passes AA (4.5:1) at least. Sizes are generous and all text scales with the
+// system font size.
+//
+// Colour is never the only carrier of meaning. Every signal (a price rising, a send that is
+// blocked, a payment arriving) also has its own shape and its own word; see lib/signals.ts.
+// The signal colours are still chosen for people who do see colour but not all of it: rising
+// is blue and falling is orange, never green and red, and the colours that can stand in for one
+// another stay apart under simulated protanopia, deuteranopia and tritanopia.
+// test/colour-audit.test.ts checks all of this for both palettes.
+
+export type ThemeName = 'dark' | 'light'
 
 export interface Palette {
+  name: ThemeName
   background: string
   surface: string
   border: string
   text: string
   muted: string
+  /** The main action and the selected choice. */
   accent: string
   onAccent: string
-  danger: string
-  onDanger: string
-  ok: string
+  /** A price going up. */
+  rise: string
+  /** A price going down. */
+  fall: string
+  /** Done, confirmed, received, nothing found. */
+  good: string
+  /** Something to check before going on. */
+  caution: string
+  /** Stopped, failed, or a destructive action. */
+  critical: string
+  onCritical: string
 }
 
-export const palettes: Record<'contrast' | 'standard', Palette> = {
-  contrast: {
+export const palettes: Record<ThemeName, Palette> = {
+  dark: {
+    name: 'dark',
     background: '#000000',
-    surface: '#121417',
+    surface: '#14171A',
     border: '#FFFFFF',
     text: '#FFFFFF',
-    muted: '#E8E8E8',
+    muted: '#E3E6EA',
     accent: '#FFD60A',
     onAccent: '#000000',
-    danger: '#FF8A80',
-    onDanger: '#000000',
-    ok: '#8CF5A8',
+    rise: '#85CDFE',
+    fall: '#FD9E32',
+    good: '#85CDFE',
+    caution: '#FFD60A',
+    critical: '#FF939E',
+    onCritical: '#000000',
   },
-  standard: {
-    background: '#F4F5F7',
+  light: {
+    name: 'light',
+    background: '#F5F6F8',
     surface: '#FFFFFF',
     border: '#1F2937',
     text: '#0B0F19',
     muted: '#374151',
     accent: '#0B57D0',
     onAccent: '#FFFFFF',
-    danger: '#B3261E',
-    onDanger: '#FFFFFF',
-    ok: '#1B6B30',
+    rise: '#0B57D0',
+    fall: '#A14F0C',
+    good: '#0B57D0',
+    caution: '#876100',
+    critical: '#7A0C36',
+    onCritical: '#FFFFFF',
   },
 }
+
+/** Pairs of signal colours that can appear in the same place, so must not be mistaken. */
+export const SIGNAL_PAIRS: readonly (readonly [keyof Palette, keyof Palette])[] = [
+  ['rise', 'fall'],
+  ['good', 'caution'],
+  ['good', 'critical'],
+  ['caution', 'critical'],
+]
 
 export const type = {
   body: 20,
