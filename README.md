@@ -84,7 +84,7 @@ provided by GeckoTerminal" where onchain data appears).
 ## Accessibility, measured
 
 `test/a11y-audit.test.tsx` renders all nine screens (including the pre-sign review) and checks every control a
-TalkBack user can act on. Result: **73 of 73 controls have an accessible name, a role and a touch target of at least
+TalkBack user can act on. Result: **74 of 74 controls have an accessible name, a role and a touch target of at least
 48 dp** ([`docs/measurement/label-audit.json`](docs/measurement/label-audit.json)). Reproduce with
 `WRITE_AUDIT=1 npx vitest run test/a11y-audit.test.tsx`.
 

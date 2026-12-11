@@ -1,3 +1,4 @@
+import Clipboard from '@react-native-clipboard/clipboard'
 import Constants from 'expo-constants'
 import { useState } from 'react'
 import { Linking } from 'react-native'
@@ -102,6 +103,14 @@ export default function SettingsScreen() {
             testID="verify-wallet"
           />
           <BigButton
+            label="Copy my address"
+            detail="To receive SOL or get test SOL"
+            onPress={() => {
+              Clipboard.setString(account.address)
+              speak(`Copied your address, ${spokenAddressEnd(account.address)}.`)
+            }}
+          />
+          <BigButton
             label="Disconnect"
             variant="danger"
             onPress={() => void disconnect().then(() => speak('Disconnected.'))}
@@ -110,6 +119,8 @@ export default function SettingsScreen() {
       ) : (
         <Body>No wallet connected. Connect from the home screen.</Body>
       )}
+
+      <Said text={said} />
 
       <Heading>Watched mainnet wallet</Heading>
       <Body muted>Optional. Earshot reads what this address holds, priced by CoinGecko. It never signs for it.</Body>
@@ -121,8 +132,6 @@ export default function SettingsScreen() {
         autoCorrect={false}
       />
       <BigButton label="Save watched address" onPress={() => void saveWatch()} />
-
-      <Said text={said} />
 
       <Heading>About</Heading>
       <Body>

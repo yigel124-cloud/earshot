@@ -2,10 +2,10 @@
   "generatedBy": "test/a11y-audit.test.tsx",
   "screens": 9,
   "total": {
-    "controls": 73,
-    "named": 73,
-    "withRole": 73,
-    "target48": 73
+    "controls": 74,
+    "named": 74,
+    "withRole": 74,
+    "target48": 74
   },
   "results": {
     "Home": {
@@ -321,10 +321,10 @@
       ]
     },
     "Settings": {
-      "controls": 16,
-      "named": 16,
-      "withRole": 16,
-      "target48": 16,
+      "controls": 17,
+      "named": 17,
+      "withRole": 17,
+      "target48": 17,
       "findings": [
         {
           "name": "Back",
@@ -382,6 +382,12 @@
         },
         {
           "name": "Verify this wallet. Signs a free message, nothing is sent",
+          "role": "button",
+          "minSize": 64,
+          "problems": []
+        },
+        {
+          "name": "Copy my address. To receive SOL or get test SOL",
           "role": "button",
           "minSize": 64,
           "problems": []
