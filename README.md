@@ -55,13 +55,34 @@ someone who has it in a pocket. **Settings → Signals guide** lets you try each
 The table lives in [`lib/signals.ts`](lib/signals.ts); [`lib/signals.test.ts`](lib/signals.test.ts) fails if two
 signals ever share a shape, a word or a vibration rhythm.
 
+## How it looks, and why
+
+Black, bone and ash. The interface has no hue of its own, so the only colours on a screen are the ones that mean
+something: blue for up, done and received, orange for down, yellow for a check, rose for a stop. Each of those also has
+its shape and its word.
+
+The form of a thing says what it is. A rounded button does something, and one per screen is filled. A row ending in ›
+goes somewhere. Facts to read sit between two rules. A box is Earshot telling you something, or a place to type.
+
+Type is [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/), developed by the Braille Institute
+with Applied Design Works for readers with low vision: its zero is slashed so an amount cannot be misread, and
+look-alike letters are drawn apart.
+Addresses are set in its Mono, in groups of four, because they are compared character by character. Both are under the
+SIL Open Font License; the files and licences are in [`assets/fonts`](assets/fonts).
+
+The chart is drawn as an instrument. The point being read is held in four corner brackets, the way a screen reader
+frames what it is speaking, and a dotted line carries its price across to a graduated scale.
+
+Three palettes share one layout: **Dark**, the default; **Maximum contrast**, white and yellow on black with every
+outline twice as thick; and **Light**. Text follows the system font size in all three.
+
 ## Try it (judges)
 
 1. Install **Fake Wallet** on an Android phone or emulator: `fakewallet-v1-debug.apk` from
    [solana-mobile/mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)
    (v2.2.1 tested).
 2. Install the **Earshot APK**: _link added with the first release_.
-3. Open Earshot → **Connect wallet** → approve in Fake Wallet.
+3. Open Earshot → **Connect wallet** → approve in Fake Wallet, then tap **Hear it** next to the balance.
 4. **Hear a chart** → **Play chart** (turn the volume up), then drag a finger across the candles.
 5. **Send** → **Contacts** → add a name and any devnet address → back → choose the contact → amount `0.01`, or switch
    to US dollars and enter `1` → **Review** → listen → **Practice sign** (works with zero balance) or **Confirm and
@@ -69,6 +90,7 @@ signals ever share a shape, a word or a vibration rhythm.
 6. **Receive** → **Get test SOL**, and keep the screen open: Earshot announces the arrival.
 7. **Ask** → tap an example, or say "How is SOL doing today?"
 8. **Settings → Signals guide** → tap a signal, then switch the colour vision preview to Deutan or No colour.
+   **Settings → Colours** switches between Dark, Maximum contrast and Light.
 
 To see the look-alike check: save a contact, then try to send to an address that shares its last four characters.
 
@@ -125,21 +147,24 @@ Two audits run with the tests. Both are reproducible, and both write their raw n
 [`docs/measurement/`](docs/measurement).
 
 **Screen reader.** [`test/a11y-audit.test.tsx`](test/a11y-audit.test.tsx) renders all ten screens and the pre-sign
-review, and checks every control a TalkBack user can act on. Result: **107 of 107 controls have an accessible name, a
+review, and checks every control a TalkBack user can act on. Result: **109 of 109 controls have an accessible name, a
 role and a touch target of at least 48 dp** ([`label-audit.json`](docs/measurement/label-audit.json)). The
 chart is one adjustable control for touch and for TalkBack.
 
-**Colour vision.** [`test/colour-audit.test.ts`](test/colour-audit.test.ts) checks both palettes for typical vision
-and for protanopia, deuteranopia, tritanopia and achromatopsia, simulated with Machado, Oliveira and Fernandes (2009)
-at full severity ([`lib/colour.ts`](lib/colour.ts)). Results, from
+**Colour vision.** [`test/colour-audit.test.ts`](test/colour-audit.test.ts) checks all three palettes for typical
+vision and for protanopia, deuteranopia, tritanopia and achromatopsia, simulated with Machado, Oliveira and Fernandes
+(2009) at full severity ([`lib/colour.ts`](lib/colour.ts)). Results, worst case over all five kinds of vision, from
 [`colour-audit.json`](docs/measurement/colour-audit.json):
 
-- Text contrast, worst case over all five kinds of vision: 8.5:1 in the dark palette (AAA is 7:1) and 5.3:1 in the
-  light one (AA is 4.5:1).
-- Signal colours against the surfaces they are drawn on, worst case: 7.3:1 dark, 4.8:1 light.
-- Signal colours that can stand in for each other (up and down; done, check and stop) stay at least 13.5 apart in
-  OKLab distance in the dark palette and 15.1 in the light one, for typical vision and all three dichromacies. A
-  just-noticeable difference is about 2.
+|                                                       | Dark  | Maximum contrast | Light | Required                    |
+| ----------------------------------------------------- | ----- | ---------------- | ----- | --------------------------- |
+| Text against its background                           | 8.5:1 | 8.5:1            | 9.3:1 | 7:1 (AAA); Light 4.5:1 (AA) |
+| Signal colours against the surfaces they are drawn on | 7.4:1 | 7.3:1            | 4.8:1 | the same                    |
+| Outlines and rules                                    | 3.5:1 | 17.9:1           | 3.8:1 | 3:1; Maximum contrast 7:1   |
+| Signal colours that can stand in for each other       | 13.5  | 13.5             | 15.1  | 12 in OKLab distance        |
+
+- The last row is for typical vision and the three dichromacies: up and down; done, check and stop. A just-noticeable
+  difference is about 2.
 - Rising is blue and falling is orange. A common chart red and green (#D32F2F, #2E7D32) are 29.2 apart for typical
   vision and 6.7 under simulated deuteranopia; Earshot's blue and orange are 26.3 and 24.1.
 - Without any colour, signals differ only by lightness, which is not enough to rely on. That is why every signal has
@@ -169,8 +194,10 @@ Android phone                                         Cloudflare Worker (proxy/)
 - `lib/`: logic as pure functions with tests: the question grammar, the pre-sign summary and receipt
   ([`presign.ts`](lib/presign.ts)), signals, sonification, chart geometry, the QR encoder ([`qr.ts`](lib/qr.ts), whose
   output an independent decoder reads back in the tests) and colour maths.
-- No icon font, image or SVG library: shapes, candles and the QR code are drawn from plain views, so nothing native
-  was added to the official template for them.
+- No icon font, image or SVG library: shapes, candles, the chart's brackets and scale, and the QR code are drawn from
+  plain views, so nothing native was added to the official template for them. The typefaces are embedded by the
+  template's own `expo-font` plugin ([`app.json`](app.json)); colours, type and spacing live in
+  [`constants/theme.ts`](constants/theme.ts).
 
 ## Build from source
 

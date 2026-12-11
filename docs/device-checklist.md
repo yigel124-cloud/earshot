@@ -71,10 +71,18 @@ An emulator is enough for the lines marked (E). MuMu has no text-to-speech, spee
 
 ## Seeing it
 
+- [ ] Text is set in Atkinson Hyperlegible: a zero has a slash through it, as in `0.01 SOL`. If the zero is plain, the
+      build did not embed the fonts; run `npx expo prebuild -p android --clean` and build again.
+- [ ] **Settings → Colours**: Dark, Maximum contrast and Light each redraw every screen; the choice survives closing
+      the app.
+- [ ] The chart: four corner brackets hold the point being read, and a dotted line runs from them to a bright mark on
+      the scale at the right. Both follow the finger.
+- [ ] **Home → Hear it** says the balance and today's SOL price without opening another screen.
+
 - [ ] System font size at its largest: no text cut off, Send and Receive stack, the chart stays usable.
 - [ ] Android **Colour correction** (deuteranomaly, protanomaly, tritanomaly) and **greyscale**: up and down, check and
       stop, hollow and solid candles are still told apart at a glance.
-- [ ] Light palette: same checks.
+- [ ] Maximum contrast and Light palettes: same checks.
 
 ## Before release
 
