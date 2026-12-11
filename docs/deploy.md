@@ -18,8 +18,9 @@ entry.
 
 1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com) and open **Workers & Pages** once. That sets up your
    `workers.dev` address. The **Account ID** is shown on that page; copy it.
-2. In Cloudflare, open **My Profile → API Tokens → Create Token**, choose the template **Edit Cloudflare Workers**,
-   keep its defaults, and create it. Copy the token: it is shown once.
+2. In Cloudflare, open **My Profile → API Tokens** (or **Manage Account → Account API Tokens**) and select **Create
+   Token**. Choose the template **Edit Cloudflare Workers**, keep its defaults, and create it. Copy the token: it is
+   shown once.
 3. In this repository on GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
    - `CLOUDFLARE_API_TOKEN`: the token from step 2
    - `CLOUDFLARE_ACCOUNT_ID`: the Account ID from step 1

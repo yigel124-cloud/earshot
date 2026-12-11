@@ -18,6 +18,18 @@ official template.
 > what still has to be confirmed on a phone for this version is listed in
 > [`docs/device-checklist.md`](docs/device-checklist.md).
 
+<p>
+  <img src="docs/images/preview-home.png" width="48%" alt="Home screen on black: the wallet's balance, $86.63, as one large figure with a Hear it button beside it, then Send and Receive, and rows for Hear a chart, Ask and Settings." />
+  <img src="docs/images/preview-chart.png" width="48%" alt="SOL chart: hollow blue candles rose and solid orange candles fell. Four corner brackets hold the point being read, and a dotted line runs from them to a mark on a graduated scale at the right." />
+</p>
+<p>
+  <img src="docs/images/preview-review.png" width="48%" alt="Check before you sign: amount, recipient, fee and price listed between two rules, then a notice with a cross that says Cannot send, because the address ends like a contact's but is a different address. The Confirm and sign button is greyed out." />
+  <img src="docs/images/preview-signals.png" width="48%" alt="Signals guide: a list where Up is a triangle pointing up, Down a triangle pointing down, Unchanged a flat bar, Done a tick in a circle and Received an arrow into a tray, each with its vibration rhythm written out." />
+</p>
+
+_These four are rendered from the app's own screens in a browser preview, with sample data. Screenshots from a phone
+replace them before submission._
+
 ## What it does
 
 |                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
