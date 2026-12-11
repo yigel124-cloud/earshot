@@ -49,8 +49,8 @@ export default function HomeScreen() {
   return (
     <Screen title="Earshot" back={false} footer={<Attribution />}>
       <Body>
-        A Solana wallet companion for people who use a screen reader. Hear your balance, hear the chart, hear what
-        you are about to sign.
+        A Solana wallet companion for people who use a screen reader. Hear your balance, hear the chart, hear what you
+        are about to sign.
       </Body>
 
       <Card label={walletLabel}>
@@ -59,7 +59,9 @@ export default function HomeScreen() {
         </Text>
         {account ? (
           <Text style={{ color: theme.text, fontSize: 20 }}>
-            {sol !== null ? `${formatAmount(sol)} SOL${usd !== null ? ` · ${formatUsd(usd)}` : ''}` : 'Reading balance…'}
+            {sol !== null
+              ? `${formatAmount(sol)} SOL${usd !== null ? ` · ${formatUsd(usd)}` : ''}`
+              : 'Reading balance…'}
           </Text>
         ) : null}
         <Text style={{ color: theme.muted, fontSize: 17 }}>Network: {AppConfig.clusterName} (test SOL)</Text>
@@ -85,8 +87,16 @@ export default function HomeScreen() {
         variant={account ? 'primary' : 'secondary'}
         onPress={() => router.push('/ask')}
       />
-      <BigButton label="Hear my portfolio" detail="Balances and their value" onPress={() => router.push('/portfolio')} />
-      <BigButton label="Hear a chart" detail="Prices as sound, touch and speech" onPress={() => router.push('/chart')} />
+      <BigButton
+        label="Hear my portfolio"
+        detail="Balances and their value"
+        onPress={() => router.push('/portfolio')}
+      />
+      <BigButton
+        label="Hear a chart"
+        detail="Prices as sound, touch and speech"
+        onPress={() => router.push('/chart')}
+      />
       <BigButton
         label="Send SOL"
         detail="Read back in full before you sign"

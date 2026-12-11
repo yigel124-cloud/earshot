@@ -10,7 +10,11 @@ const reverseCache = new Map<string, string | null>()
 
 /** "dana.skr", "Dana.skr" or "dana skr" (as speech recognition writes it) to a canonical name, or null. */
 export function asSkrName(text: string): string | null {
-  const cleaned = text.trim().toLowerCase().replace(/\s+dot\s+/g, '.').replace(/\s+skr$/, '.skr')
+  const cleaned = text
+    .trim()
+    .toLowerCase()
+    .replace(/\s+dot\s+/g, '.')
+    .replace(/\s+skr$/, '.skr')
   if (!cleaned.endsWith('.skr')) return null
   try {
     return `${normalizeSkrName(cleaned)}.skr`

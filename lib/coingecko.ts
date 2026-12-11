@@ -53,10 +53,9 @@ export interface CoinPrice {
 
 /** Live prices of listed coins, by CoinGecko id. */
 export async function getPrices(ids: string[]): Promise<Record<string, CoinPrice>> {
-  const body = await get<Record<string, { usd?: number; usd_24h_change?: number; last_updated_at?: number }>>(
-    'price',
-    { ids: ids.join(',') },
-  )
+  const body = await get<Record<string, { usd?: number; usd_24h_change?: number; last_updated_at?: number }>>('price', {
+    ids: ids.join(','),
+  })
   const prices: Record<string, CoinPrice> = {}
   for (const [id, value] of Object.entries(body)) {
     if (typeof value?.usd === 'number') {

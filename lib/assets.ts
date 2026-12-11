@@ -117,7 +117,10 @@ export function assetByMint(mint: string): Asset | undefined {
  * SOL and "bonkers" is not BONK. Longer aliases win over shorter ones.
  */
 export function findAsset(phrase: string): Asset | undefined {
-  const text = ` ${phrase.toLowerCase().replace(/[^a-z0-9$ ]+/g, ' ').replace(/\s+/g, ' ')} `
+  const text = ` ${phrase
+    .toLowerCase()
+    .replace(/[^a-z0-9$ ]+/g, ' ')
+    .replace(/\s+/g, ' ')} `
   let best: { asset: Asset; length: number } | undefined
   for (const asset of ASSETS) {
     for (const alias of [...asset.aliases, `$${asset.symbol.toLowerCase()}`]) {

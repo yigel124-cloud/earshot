@@ -64,18 +64,30 @@ describe('parseIntent', () => {
 
   it('reads price questions with the asset and range', () => {
     expect(parseIntent('How is SOL doing today?')).toMatchObject({ kind: 'price', asset: { id: 'solana' }, days: 1 })
-    expect(parseIntent('How did Jupiter do this week')).toMatchObject({ kind: 'price', asset: { symbol: 'JUP' }, days: 7 })
+    expect(parseIntent('How did Jupiter do this week')).toMatchObject({
+      kind: 'price',
+      asset: { symbol: 'JUP' },
+      days: 7,
+    })
     expect(parseIntent('What is the price of popcat')).toMatchObject({ kind: 'price', query: 'popcat' })
   })
 
   it('reads chart and safety questions', () => {
-    expect(parseIntent('Play the SOL chart for this week')).toMatchObject({ kind: 'chart', asset: { id: 'solana' }, days: 7 })
+    expect(parseIntent('Play the SOL chart for this week')).toMatchObject({
+      kind: 'chart',
+      asset: { id: 'solana' },
+      days: 7,
+    })
     expect(parseIntent('Is BONK safe?')).toMatchObject({ kind: 'safety', asset: { symbol: 'BONK' } })
     expect(parseIntent('is popcat a scam')).toMatchObject({ kind: 'safety', query: 'popcat' })
   })
 
   it('reads send commands', () => {
-    expect(parseIntent('Send 0.1 SOL to Dana')).toEqual({ kind: 'send', amountLamports: 100_000_000, recipient: 'dana' })
+    expect(parseIntent('Send 0.1 SOL to Dana')).toEqual({
+      kind: 'send',
+      amountLamports: 100_000_000,
+      recipient: 'dana',
+    })
     expect(parseIntent('send zero point five sol to dana.skr')).toEqual({
       kind: 'send',
       amountLamports: 500_000_000,

@@ -48,14 +48,18 @@ export default function PortfolioScreen() {
       )
     }
     if (watch.data) {
-      parts.push(`Watched mainnet wallet: about ${spokenUsd(watch.data.totalUsd)} in ${plural(watch.data.holdings.length, 'token')}.`)
+      parts.push(
+        `Watched mainnet wallet: about ${spokenUsd(watch.data.totalUsd)} in ${plural(watch.data.holdings.length, 'token')}.`,
+      )
       for (const holding of watch.data.holdings.slice(0, 5)) {
         parts.push(
           `${holding.symbol}: ${formatAmount(holding.amount, 4)}, ${holding.valueUsd !== null ? spokenUsd(holding.valueUsd) : 'no price'}${holding.change24h !== null ? `, ${spokenChange(holding.change24h)} today` : ''}.`,
         )
       }
     }
-    speak(parts.length ? parts.join(' ') : 'Nothing to read yet. Connect a wallet or add a watched address in Settings.')
+    speak(
+      parts.length ? parts.join(' ') : 'Nothing to read yet. Connect a wallet or add a watched address in Settings.',
+    )
   }
 
   async function fund() {
@@ -115,8 +119,12 @@ export default function PortfolioScreen() {
           ) : null}
           {watch.data ? (
             <>
-              <Card label={`Total about ${formatUsd(watch.data.totalUsd)} in ${plural(watch.data.holdings.length, 'token')}`}>
-                <Text style={{ color: theme.text, fontSize: 28, fontWeight: '800' }}>{formatUsd(watch.data.totalUsd)}</Text>
+              <Card
+                label={`Total about ${formatUsd(watch.data.totalUsd)} in ${plural(watch.data.holdings.length, 'token')}`}
+              >
+                <Text style={{ color: theme.text, fontSize: 28, fontWeight: '800' }}>
+                  {formatUsd(watch.data.totalUsd)}
+                </Text>
                 <Text style={{ color: theme.muted, fontSize: 17 }}>{plural(watch.data.holdings.length, 'token')}</Text>
               </Card>
               {watch.data.holdings.slice(0, 20).map((holding) => (
@@ -138,7 +146,9 @@ export default function PortfolioScreen() {
         </>
       ) : (
         <>
-          <Body>Add a mainnet address in Settings to hear what it holds. Earshot only reads it; it never signs for it.</Body>
+          <Body>
+            Add a mainnet address in Settings to hear what it holds. Earshot only reads it; it never signs for it.
+          </Body>
           <BigButton label="Add a watched address" onPress={() => router.push('/settings')} />
         </>
       )}

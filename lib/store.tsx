@@ -138,7 +138,11 @@ export function useStore(): StoreValue {
 
 /** A saved contact whose name matches what the user said or typed ("dana", "Dana Lee"). */
 export function findContact(contacts: Contact[], spoken: string): Contact | undefined {
-  const target = spoken.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+  const target = spoken
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (!target) return undefined
   return (
     contacts.find((c) => c.name.toLowerCase() === target) ??

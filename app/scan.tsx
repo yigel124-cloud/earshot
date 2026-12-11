@@ -45,7 +45,8 @@ export default function ScanScreen() {
     }
     done.current = true
     Vibration.vibrate(250)
-    const amount = request.amount !== undefined ? ` It asks for ${request.amount} ${request.splToken ? 'tokens' : 'SOL'}.` : ''
+    const amount =
+      request.amount !== undefined ? ` It asks for ${request.amount} ${request.splToken ? 'tokens' : 'SOL'}.` : ''
     speak(`Found an address ${spokenAddressEnd(request.recipient)}.${amount}`)
     const target = params.for === 'contact' ? '/contacts' : '/send'
     router.dismissTo({ pathname: target, params: { address: request.recipient } })

@@ -105,7 +105,11 @@ export function parseIntent(raw: string): Intent {
 
   if (/\b(airdrop|faucet|test sol|devnet sol|free sol|get sol)\b/.test(text)) return { kind: 'airdrop' }
 
-  if (/\b(transactions?|history|activity|recent (sends?|payments?|transfers?)|last (\d+ )?(sends?|payments?|transfers?))\b/.test(text)) {
+  if (
+    /\b(transactions?|history|activity|recent (sends?|payments?|transfers?)|last (\d+ )?(sends?|payments?|transfers?))\b/.test(
+      text,
+    )
+  ) {
     return { kind: 'history' }
   }
 
@@ -113,7 +117,12 @@ export function parseIntent(raw: string): Intent {
   if (safety) {
     if (asset) return { kind: 'safety', asset }
     const match = /\b(?:is|are)\s+(.+?)\s+(?:safe|legit|a scam|risky|trustworthy)\b/.exec(text)
-    return { kind: 'safety', query: match ? leftover(match[1]) : leftover(text.replace(/\b(safe|safety|risky|risk|scam|rug|legit|trust\w*)\b/g, '')) }
+    return {
+      kind: 'safety',
+      query: match
+        ? leftover(match[1])
+        : leftover(text.replace(/\b(safe|safety|risky|risk|scam|rug|legit|trust\w*)\b/g, '')),
+    }
   }
 
   if (/\b(chart|graph|hear|listen|play|sound)\b/.test(text)) {
@@ -121,7 +130,11 @@ export function parseIntent(raw: string): Intent {
     return { kind: 'chart', asset, query, days: daysOf(text) }
   }
 
-  if (/\b(worth|balance|portfolio|holdings|net worth|how much (money )?(do i|have i|i have)|my (wallet|account))\b/.test(text)) {
+  if (
+    /\b(worth|balance|portfolio|holdings|net worth|how much (money )?(do i|have i|i have)|my (wallet|account))\b/.test(
+      text,
+    )
+  ) {
     return { kind: 'worth' }
   }
 

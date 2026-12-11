@@ -14,7 +14,11 @@ export async function getTestSol(client: Client, owner: string, speak: (text: st
     speak('Asking the devnet faucet for 1 test SOL.')
     const signature = await requestDevnetSol(client, owner)
     const confirmed = await waitForConfirmation(client, signature)
-    speak(confirmed ? 'Done. 1 test SOL arrived.' : 'The faucet sent it, but it is not confirmed yet. Check again in a minute.')
+    speak(
+      confirmed
+        ? 'Done. 1 test SOL arrived.'
+        : 'The faucet sent it, but it is not confirmed yet. Check again in a minute.',
+    )
     return confirmed ? 'arrived' : 'pending'
   } catch (error) {
     if (error instanceof FaucetClosedError) {

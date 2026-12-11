@@ -54,16 +54,22 @@ export default function ChartScreen() {
 
   const index = picked === null ? Math.max(0, data.length - 1) : Math.min(picked, Math.max(0, data.length - 1))
 
-  useEffect(() => () => {
-    stopSound()
-    stopSpeaking()
-  }, [])
+  useEffect(
+    () => () => {
+      stopSound()
+      stopSpeaking()
+    },
+    [],
+  )
 
   async function play() {
     if (!sound || playing) return
     setPlaying(true)
     try {
-      await playWav(sound.wav, 'chart', { vibration: vibrationPattern(sound.marks), fallbackMs: sound.durationMs + 1500 })
+      await playWav(sound.wav, 'chart', {
+        vibration: vibrationPattern(sound.marks),
+        fallbackMs: sound.durationMs + 1500,
+      })
     } finally {
       setPlaying(false)
     }
@@ -170,7 +176,11 @@ export default function ChartScreen() {
             </Text>
           </View>
 
-          <View style={[styles.spark, { borderColor: theme.border }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View
+            style={[styles.spark, { borderColor: theme.border }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
             {data.map((candle, i) => (
               <View
                 key={candle.t}
@@ -219,7 +229,12 @@ export default function ChartScreen() {
             </View>
           </View>
 
-          <BigButton label="Is it safe?" detail="Onchain warning signs from GeckoTerminal" busy={checking} onPress={() => void checkSafety()} />
+          <BigButton
+            label="Is it safe?"
+            detail="Onchain warning signs from GeckoTerminal"
+            busy={checking}
+            onPress={() => void checkSafety()}
+          />
         </>
       ) : null}
 

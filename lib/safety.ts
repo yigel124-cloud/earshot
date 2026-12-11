@@ -92,7 +92,9 @@ export function assessSafety(facts: SafetyFacts): SafetyReport {
   }
   if (facts.liquidityUsd !== null) {
     if (facts.liquidityUsd < 10_000) {
-      serious.push(`Liquidity is very thin, about ${spokenUsd(facts.liquidityUsd)}: selling even a little moves the price.`)
+      serious.push(
+        `Liquidity is very thin, about ${spokenUsd(facts.liquidityUsd)}: selling even a little moves the price.`,
+      )
     } else if (facts.liquidityUsd < 100_000) {
       caution.push(`Liquidity is low, about ${spokenUsd(facts.liquidityUsd)}.`)
     } else {

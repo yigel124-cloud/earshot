@@ -86,7 +86,13 @@ export default function ContactsScreen() {
         testID="contact-address"
       />
       <BigButton label="Scan QR code" onPress={() => router.push({ pathname: '/scan', params: { for: 'contact' } })} />
-      <BigButton label="Save contact" variant="primary" busy={saving} onPress={() => void save()} testID="contact-save" />
+      <BigButton
+        label="Save contact"
+        variant="primary"
+        busy={saving}
+        onPress={() => void save()}
+        testID="contact-save"
+      />
       <Said text={said} />
     </Screen>
   )

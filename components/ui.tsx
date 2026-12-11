@@ -131,11 +131,7 @@ export function BigButton({
 }
 
 /** A block read by TalkBack as one stop, with `label` as what it says. */
-export function Card({
-  label,
-  children,
-  role,
-}: PropsWithChildren<{ label?: string; role?: AccessibilityRole }>) {
+export function Card({ label, children, role }: PropsWithChildren<{ label?: string; role?: AccessibilityRole }>) {
   const theme = useTheme()
   return (
     <View

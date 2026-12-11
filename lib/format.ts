@@ -63,7 +63,10 @@ export function spokenChange(pct: number): string {
 export function formatAmount(amount: number, maxDecimals = 9): string {
   if (!Number.isFinite(amount)) return '—'
   if (amount !== 0 && Math.abs(amount) < 10 ** -maxDecimals) return amount.toExponential(2)
-  const fixed = amount.toFixed(maxDecimals).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+  const fixed = amount
+    .toFixed(maxDecimals)
+    .replace(/(\.\d*?)0+$/, '$1')
+    .replace(/\.$/, '')
   const [whole, fraction] = fixed.split('.')
   const grouped = Number(whole).toLocaleString('en-US')
   return fraction ? `${grouped}.${fraction}` : grouped
@@ -142,5 +145,8 @@ export function spokenWhen(time: number, now: number = Date.now()): string {
 }
 
 function trim(value: number, decimals: number): string {
-  return value.toFixed(decimals).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+  return value
+    .toFixed(decimals)
+    .replace(/(\.\d*?)0+$/, '$1')
+    .replace(/\.$/, '')
 }

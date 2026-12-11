@@ -138,7 +138,9 @@ export default function SettingsScreen() {
         Earshot has no account and no tracking. Questions you speak go to your phone’s speech recognition service.
         Contacts and settings stay on this phone.
       </Body>
-      <Body muted>Version {Constants.expoConfig?.version ?? '1.0.0'}. Network: {AppConfig.clusterName}.</Body>
+      <Body muted>
+        Version {Constants.expoConfig?.version ?? '1.0.0'}. Network: {AppConfig.clusterName}.
+      </Body>
       <BigButton
         label="Source code"
         hint="Opens the project page in your browser"

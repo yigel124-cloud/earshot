@@ -14,9 +14,15 @@ function ctx(overrides: Partial<AnswerContext> = {}): AnswerContext {
     cluster: 'devnet',
     getBalanceLamports: async () => 2_500_000_000,
     getPrices: async (ids) =>
-      Object.fromEntries(ids.map((id) => [id, { usd: id === 'bonk' ? 0.0000186 : 57.75, change24h: -5.1, updatedAt: now }])),
+      Object.fromEntries(
+        ids.map((id) => [id, { usd: id === 'bonk' ? 0.0000186 : 57.75, change24h: -5.1, updatedAt: now }]),
+      ),
     getCoinCandles: async () => [],
-    getTokenInfo: async () => ({ data: { attributes: { name: 'Bonk', symbol: 'BONK', mint_authority: 'no', freeze_authority: 'no', gt_score: 88 } } }),
+    getTokenInfo: async () => ({
+      data: {
+        attributes: { name: 'Bonk', symbol: 'BONK', mint_authority: 'no', freeze_authority: 'no', gt_score: 88 },
+      },
+    }),
     getToken: async () => ({ data: { attributes: { total_reserve_in_usd: '12000000' } } }),
     searchCoins: async () => [],
     getSolanaMint: async () => null,
@@ -43,8 +49,26 @@ describe('answer', () => {
         getWatchValue: async () => ({
           totalUsd: 1234.5,
           holdings: [
-            { mint: 'a', symbol: 'SOL', name: 'Solana', amount: 10, priceUsd: 57.75, valueUsd: 577.5, change24h: 1, coingeckoId: 'solana' },
-            { mint: 'b', symbol: 'JUP', name: 'Jupiter', amount: 900, priceUsd: 0.73, valueUsd: 657, change24h: 2, coingeckoId: null },
+            {
+              mint: 'a',
+              symbol: 'SOL',
+              name: 'Solana',
+              amount: 10,
+              priceUsd: 57.75,
+              valueUsd: 577.5,
+              change24h: 1,
+              coingeckoId: 'solana',
+            },
+            {
+              mint: 'b',
+              symbol: 'JUP',
+              name: 'Jupiter',
+              amount: 900,
+              priceUsd: 0.73,
+              valueUsd: 657,
+              change24h: 2,
+              coingeckoId: null,
+            },
           ],
         }),
       }),
@@ -96,7 +120,13 @@ describe('answer', () => {
       ctx({
         getActivity: async () => [
           { signature: 's1', time: now - 3_600_000, changeLamports: -100_005_000, counterparty: DANA, failed: false },
-          { signature: 's2', time: now - 26 * 3_600_000, changeLamports: 1_000_000_000, counterparty: null, failed: false },
+          {
+            signature: 's2',
+            time: now - 26 * 3_600_000,
+            changeLamports: 1_000_000_000,
+            counterparty: null,
+            failed: false,
+          },
         ],
       }),
     )
@@ -106,7 +136,9 @@ describe('answer', () => {
   })
 
   it('asks for a wallet before wallet questions', async () => {
-    expect((await answer(parseIntent('read my history'), ctx({ account: null }))).text).toContain('No wallet is connected')
+    expect((await answer(parseIntent('read my history'), ctx({ account: null }))).text).toContain(
+      'No wallet is connected',
+    )
   })
 })
 
@@ -120,6 +152,8 @@ describe('chartAnswer', () => {
       { t: now - 2 * 86_400_000, o: 50, h: 52, l: 49, c: 51 },
       { t: now - 86_400_000, o: 51, h: 56, l: 50, c: 55 },
     ]
-    expect(chartAnswer(candles, 'SOL', 7, now)).toMatch(/^SOL over the last 7 days: up 10 percent, from \$50.00 to \$55.00\./)
+    expect(chartAnswer(candles, 'SOL', 7, now)).toMatch(
+      /^SOL over the last 7 days: up 10 percent, from \$50.00 to \$55.00\./,
+    )
   })
 })

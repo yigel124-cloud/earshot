@@ -59,8 +59,7 @@ export function buildPresignSummary(input: PresignInput): PresignSummary {
   const fee = input.feeLamports !== null ? input.feeLamports / LAMPORTS_PER_SOL : null
   const feeUsd = fee !== null && input.solPriceUsd !== null ? fee * input.solPriceUsd : null
   const recipientName = input.recipient.contactName ?? input.recipient.skrName ?? 'an address'
-  const nameExtra =
-    input.recipient.contactName && input.recipient.skrName ? ` (${input.recipient.skrName})` : ''
+  const nameExtra = input.recipient.contactName && input.recipient.skrName ? ` (${input.recipient.skrName})` : ''
 
   const warnings: PresignWarning[] = []
   if (input.amountLamports <= 0) warnings.push({ level: 'stop', text: 'The amount must be more than zero.' })
@@ -100,8 +99,7 @@ export function buildPresignSummary(input: PresignInput): PresignSummary {
     { label: 'To', value: `${recipientName}${nameExtra}, ${spokenAddressEnd(input.recipient.address)}` },
     {
       label: 'Network fee',
-      value:
-        fee !== null ? `${formatAmount(fee)} SOL${feeUsd !== null ? ` (${spokenUsd(feeUsd)})` : ''}` : 'unknown',
+      value: fee !== null ? `${formatAmount(fee)} SOL${feeUsd !== null ? ` (${spokenUsd(feeUsd)})` : ''}` : 'unknown',
     },
     { label: 'Network', value: `${input.cluster}${input.cluster === 'devnet' ? ', test SOL with no real value' : ''}` },
   ]
@@ -118,7 +116,9 @@ export function buildPresignSummary(input: PresignInput): PresignSummary {
   const checks = warnings.filter((warning) => warning.level === 'check')
   if (stops.length) {
     spokenParts.push(`Cannot send. ${stops.map((warning) => warning.text).join(' ')}`)
-    spokenParts.push('You can still choose Practice sign: your wallet signs this transaction and Earshot does not send it.')
+    spokenParts.push(
+      'You can still choose Practice sign: your wallet signs this transaction and Earshot does not send it.',
+    )
   }
   if (checks.length) {
     spokenParts.push(`${checks.length === 1 ? 'One thing to check' : `${checks.length} things to check`}.`)
@@ -137,7 +137,11 @@ export function buildPresignSummary(input: PresignInput): PresignSummary {
 
 /** Parses what the user typed or said as an amount of SOL. Returns lamports, or null. */
 export function parseSolAmount(text: string): number | null {
-  const cleaned = text.trim().toLowerCase().replace(/,/g, '').replace(/\s*(sol|solana)$/, '')
+  const cleaned = text
+    .trim()
+    .toLowerCase()
+    .replace(/,/g, '')
+    .replace(/\s*(sol|solana)$/, '')
   if (!/^\d*\.?\d+$/.test(cleaned)) return null
   const [whole, fraction = ''] = cleaned.split('.')
   if (fraction.length > 9) return null

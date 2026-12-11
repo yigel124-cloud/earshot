@@ -102,7 +102,10 @@ interface Finding {
 }
 
 function textOf(node: Node): string {
-  return node.children.map((child) => (typeof child === 'string' ? child : textOf(child))).join(' ').trim()
+  return node.children
+    .map((child) => (typeof child === 'string' ? child : textOf(child)))
+    .join(' ')
+    .trim()
 }
 
 function interactive(node: Node): boolean {
@@ -134,7 +137,10 @@ function audit(container: Node): Finding[] {
   })
 }
 
-const results: Record<string, { controls: number; named: number; withRole: number; target48: number; findings: Finding[] }> = {}
+const results: Record<
+  string,
+  { controls: number; named: number; withRole: number; target48: number; findings: Finding[] }
+> = {}
 
 function Wrapper({ children }: PropsWithChildren) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -147,7 +153,12 @@ function Wrapper({ children }: PropsWithChildren) {
   )
 }
 
-async function screenAudit(name: string, element: ReactElement, ready?: string | RegExp, act?: (screen: Awaited<ReturnType<typeof render>>) => Promise<void>) {
+async function screenAudit(
+  name: string,
+  element: ReactElement,
+  ready?: string | RegExp,
+  act?: (screen: Awaited<ReturnType<typeof render>>) => Promise<void>,
+) {
   const screen = await render(element, { wrapper: Wrapper })
   // Button texts are hidden from TalkBack inside their labelled button, so wait on labels.
   if (ready) await screen.findAllByLabelText(ready, { exact: false }, { timeout: 4000 })

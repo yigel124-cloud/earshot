@@ -99,9 +99,7 @@ export async function answer(intent: Intent, ctx: AnswerContext): Promise<Answer
           `Your watched mainnet wallet is worth about ${spokenUsd(value.totalUsd)}, across ${plural(value.holdings.length, 'token')}.`,
         )
         if (top.length) {
-          parts.push(
-            `Largest: ${top.map((h) => `${h.symbol}, ${spokenUsd(h.valueUsd ?? 0)}`).join('; ')}.`,
-          )
+          parts.push(`Largest: ${top.map((h) => `${h.symbol}, ${spokenUsd(h.valueUsd ?? 0)}`).join('; ')}.`)
         }
       }
       return { text: parts.join(' ') }

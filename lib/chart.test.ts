@@ -28,7 +28,14 @@ describe('parsing CoinGecko candles', () => {
 
   it('reads onchain OHLCV, converting seconds and putting the oldest first', () => {
     const candles = candlesFromOnchainOhlcv({
-      data: { attributes: { ohlcv_list: [[200, '2', 3, 1, 2.5, 99], [100, 1, 2, 0.5, 2, 10]] } },
+      data: {
+        attributes: {
+          ohlcv_list: [
+            [200, '2', 3, 1, 2.5, 99],
+            [100, 1, 2, 0.5, 2, 10],
+          ],
+        },
+      },
     })
     expect(candles).toEqual([
       { t: 100_000, o: 1, h: 2, l: 0.5, c: 2, v: 10 },

@@ -64,7 +64,13 @@ export default function AskScreen() {
         if (action?.type === 'chart') {
           router.push({
             pathname: '/chart',
-            params: { id: action.id, symbol: action.symbol, mint: action.mint ?? '', days: String(action.days), play: '1' },
+            params: {
+              id: action.id,
+              symbol: action.symbol,
+              mint: action.mint ?? '',
+              days: String(action.days),
+              play: '1',
+            },
           })
         } else if (action?.type === 'send') {
           router.push({
@@ -94,7 +100,11 @@ export default function AskScreen() {
   )
 
   const voiceLabel =
-    listener.state === 'listening' ? 'Stop listening' : listener.state === 'unavailable' ? 'Voice input unavailable' : 'Ask by voice'
+    listener.state === 'listening'
+      ? 'Stop listening'
+      : listener.state === 'unavailable'
+        ? 'Voice input unavailable'
+        : 'Ask by voice'
 
   return (
     <Screen title="Ask" footer={<Attribution onchain />}>

@@ -190,7 +190,11 @@ export default function SendScreen() {
           </Card>
         ) : null}
         {summary?.warnings.map((warning) => (
-          <Card key={warning.text} label={`${warning.level === 'stop' ? 'Cannot send' : 'Check'}: ${warning.text}`} role="alert">
+          <Card
+            key={warning.text}
+            label={`${warning.level === 'stop' ? 'Cannot send' : 'Check'}: ${warning.text}`}
+            role="alert"
+          >
             <Text style={[styles.warningTitle, { color: warning.level === 'stop' ? theme.danger : theme.accent }]}>
               {warning.level === 'stop' ? '⛔ Cannot send' : '⚠ Check'}
             </Text>
@@ -232,7 +236,12 @@ export default function SendScreen() {
             {recipient && !recipient.contactName ? (
               <BigButton
                 label="Save as a contact"
-                onPress={() => router.push({ pathname: '/contacts', params: { address: recipient.address, name: recipient.skrName ?? '' } })}
+                onPress={() =>
+                  router.push({
+                    pathname: '/contacts',
+                    params: { address: recipient.address, name: recipient.skrName ?? '' },
+                  })
+                }
               />
             ) : null}
             <BigButton label="Done" variant="primary" onPress={() => router.dismissTo('/')} />
@@ -286,7 +295,9 @@ export default function SendScreen() {
           <BigButton label="Scan QR code" onPress={() => router.push({ pathname: '/scan', params: { for: 'send' } })} />
         </View>
       </View>
-      {to && parsePaymentRequest(to) ? <Body muted>Address {shortAddress(parsePaymentRequest(to)!.recipient)}</Body> : null}
+      {to && parsePaymentRequest(to) ? (
+        <Body muted>Address {shortAddress(parsePaymentRequest(to)!.recipient)}</Body>
+      ) : null}
       <Field
         label="Amount in SOL"
         hint={usdPreview ? `About ${usdPreview}` : 'For example 0.1'}
