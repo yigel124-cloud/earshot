@@ -1,35 +1,59 @@
 # Earshot
 
-**A Solana wallet companion built for TalkBack: hear your balance, hear the chart, hear what you're about to sign.**
+**A Solana wallet companion you can use by ear, by touch and without colour: hear your balance, hear the chart, hear
+what you are about to sign, hear the money arrive.**
 
-Earshot is a native Android app for blind and low-vision people who use Android's TalkBack screen reader. Crypto apps
-lean on things a screen reader cannot carry: price charts drawn as pictures, QR codes, and 44-character addresses read
-out one letter at a time on the screen you approve a payment from. Earshot turns those into sound, touch and plain
-speech, and it reads every send back in full before your wallet signs.
+Earshot is a native Android app for people who are blind or have low vision and use Android's TalkBack screen reader,
+and for people who do not see every colour. Crypto apps lean on things these users cannot rely on: price charts drawn
+as pictures, rising and falling shown as green and red, QR codes, and 44-character addresses on the screen you approve
+a payment from. Earshot turns those into sound, touch, shape and plain speech, checks every send before your wallet
+signs, and tells you the moment a payment lands.
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Superteam × CoinGecko), Seeker
 Mobile Apps track. Everything in this repository was built from 2026-12-10 onwards; the first commit is the untouched
 official template.
 
-> Status: in active development for the hackathon. The APK link, demo video and deployed proxy URL are added below
-> as they go live.
+> Status: in active development for the hackathon. The APK link, demo video, screenshots and deployed proxy URL are
+> added below as they go live. Unit tests, both audits, the type check, lint and the Android JavaScript bundle pass;
+> what still has to be confirmed on a phone for this version is listed in
+> [`docs/device-checklist.md`](docs/device-checklist.md).
 
 ## What it does
 
-|                           |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ask**                   | Ask by voice or by typing: "What's my wallet worth?", "How is SOL doing today?", "Play the SOL chart for this week", "Is BONK safe?", "Read my recent transactions", "Send 0.1 SOL to Dana". A small fixed grammar answers instantly, the same way every time — no language model.                                                                                                                                                                                                      |
-| **Hear a chart**          | CoinGecko candles become about five seconds of sound: higher price, higher note, gliding left to right, with a click and a vibration on the biggest moves (a short tap for a rise, a longer buzz for a drop). Then a spoken summary: change, high and low and when they happened, biggest move. TalkBack users can also swipe up and down through the chart one point at a time; each point plays its note. Paste any Solana token's address to hear the chart of its most traded pool. |
-| **Send, read back first** | Before the wallet opens, Earshot says what you are about to sign, in order: amount in SOL and in dollars at the live price, recipient by contact name or .skr name plus the last four characters spelled out ("ending in 5, capital R, 2, z"), network fee, network. It stops sends the network would reject (not enough SOL, below the rent-exempt minimum for a new account) and asks you to check first-time recipients and large shares of your balance.                            |
-| **Practice sign**         | Your wallet signs the same transaction and Earshot does not send it. Lets anyone, including a wallet with zero devnet SOL, hear and approve the full flow safely.                                                                                                                                                                                                                                                                                                                       |
-| **Portfolio**             | Your devnet balance valued at the live SOL price, plus an optional watched mainnet address whose every holding is priced by CoinGecko (read only).                                                                                                                                                                                                                                                                                                                                      |
-| **Token safety**          | "Is it safe?" reads GeckoTerminal's onchain signals: mint and freeze authority, honeypot flag, top-10 holder share, creator holding, liquidity, trust score — as reasons, never a verdict.                                                                                                                                                                                                                                                                                              |
-| **Contacts and QR codes** | Name addresses once, or scan a wallet QR code (plain address or Solana Pay request) with a soft tick every second while the camera looks and a buzz when it finds one.                                                                                                                                                                                                                                                                                                                  |
+|                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Send, checked first**         | Enter the amount in SOL or in dollars. Before the wallet opens, Earshot reads back what you are about to sign, in order: amount in SOL and dollars, recipient, network fee, what will be left, and the CoinGecko price it used and when. It stops sends the network would reject, and it stops an address that begins or ends like one of your contacts without being it, because a look-alike would sound right when only the last four characters are read. A name inside a QR code is never read as if it were one of your contacts. The wallet is then asked to sign exactly the amount that was read out: a dollar amount is converted once, at the review. |
+| **Practice sign**               | Your wallet signs the same transaction and Earshot does not send it. Anyone, including a wallet with zero devnet SOL, can hear and approve the whole flow safely.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **A receipt you can trust**     | After signing: sent to the network, then confirmed, failed or not confirmed yet. Each has its own shape, sound and vibration, and Earshot says not to send again while the outcome is unknown. Once the wallet has sent, a lost connection is reported as not confirmed yet, never as nothing signed. A second identical send within two minutes is questioned.                                                                                                                                                                                                                                                                                                  |
+| **Receive, and hear it arrive** | Your address as a QR code drawn in the app, to copy, to share, or to hear (first and last four characters, or every character). When the balance goes up, on any screen, Earshot plays the arrival signal and says how much came and what it is worth at the live price.                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Hear and see a chart**        | CoinGecko candles become about five seconds of sound: higher price, higher note, with a click and a vibration on the biggest moves, then a spoken summary. On screen the candles are hollow when the price rose and solid when it fell, so the chart reads the same in greyscale. Drag a finger across it, or swipe up and down with TalkBack, to hear and read one point at a time. Paste any Solana token's address to chart its most traded pool.                                                                                                                                                                                                             |
+| **Ask**                         | By voice or by typing: "What's my wallet worth?", "How is SOL doing today?", "Play the SOL chart for this week", "Is BONK safe?", "Send 0.1 SOL to Dana", "Show my address". A small fixed grammar answers instantly, the same way every time. No language model.                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Balances and activity**       | Your devnet balance at the live SOL price, your last transactions as received, sent or failed, and an optional watched mainnet wallet (your own with one tap) whose every holding is priced by CoinGecko. Read only.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Token check**                 | Reads GeckoTerminal's onchain data: mint and freeze authority, honeypot flag, top-10 holder share, creator holding, liquidity, trust score. It gives reasons, never a verdict and never a tick, and names what the data does not say instead of treating a gap as good news.                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Contacts, .skr and QR codes** | Name addresses once, use Seeker `.skr` names, or scan a wallet QR code with a soft tick every second while the camera looks and a buzz when it finds one. A code that asks for a token Earshot cannot send is refused, not filled in as SOL.                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
-Every screen is built for TalkBack first: each control has a role, a label and a hint where needed; nothing is
-conveyed by colour alone; all text scales with the system font; high contrast (white and yellow on black, WCAG AAA) is
-the default. With TalkBack on, Earshot speaks through TalkBack announcements, in the user's own TalkBack voice and
-speed; with it off, through the phone's text-to-speech.
+## One signal, four ways
+
+Everything Earshot has to tell you is a signal, and every signal is carried by a shape, a word, a sound and a
+vibration at once. Colour is added for people who see it and is never the only carrier. The same signal therefore
+reaches someone who cannot see the screen, someone who sees it without colour, someone who cannot hear the phone, and
+someone who has it in a pocket. **Settings → Signals guide** lets you try each one.
+
+| Signal    | Shape                       | Vibration          | Sound                 |
+| --------- | --------------------------- | ------------------ | --------------------- |
+| Up        | triangle pointing up        | short              | two rising notes      |
+| Down      | triangle pointing down      | medium             | two falling notes     |
+| Unchanged | flat bar                    | none               | none                  |
+| Done      | tick in a circle            | short short        | C to G                |
+| Received  | arrow down into a tray      | short short medium | four rising notes     |
+| Sent      | arrow up out of a tray      | short short short  | one note              |
+| Waiting   | empty ring                  | none               | none                  |
+| Check     | diamond with an exclamation | medium medium      | the same note twice   |
+| Stop      | square with a cross         | long long          | two low falling notes |
+| Unknown   | ring with a question mark   | none               | none                  |
+
+The table lives in [`lib/signals.ts`](lib/signals.ts); [`lib/signals.test.ts`](lib/signals.test.ts) fails if two
+signals ever share a shape, a word or a vibration rhythm.
 
 ## Try it (judges)
 
@@ -38,30 +62,35 @@ speed; with it off, through the phone's text-to-speech.
    (v2.2.1 tested).
 2. Install the **Earshot APK**: _link added with the first release_.
 3. Open Earshot → **Connect wallet** → approve in Fake Wallet.
-4. **Ask a question** → type or say "How is SOL doing today?"
-5. **Hear a chart** → **Play chart** (turn the volume up).
-6. **Contacts** → add a name and any devnet address → **Send to …** → enter `0.01` → **Review** → listen →
-   **Practice sign** (works with zero balance) or **Confirm and sign** (needs devnet SOL).
-7. **Settings → Verify this wallet** signs a free Sign-In-With-Solana message.
+4. **Hear a chart** → **Play chart** (turn the volume up), then drag a finger across the candles.
+5. **Send** → **Contacts** → add a name and any devnet address → back → choose the contact → amount `0.01`, or switch
+   to US dollars and enter `1` → **Review** → listen → **Practice sign** (works with zero balance) or **Confirm and
+   sign** (needs devnet SOL).
+6. **Receive** → **Get test SOL**, and keep the screen open: Earshot announces the arrival.
+7. **Ask** → tap an example, or say "How is SOL doing today?"
+8. **Settings → Signals guide** → tap a signal, then switch the colour vision preview to Deutan or No colour.
+
+To see the look-alike check: save a contact, then try to send to an address that shares its last four characters.
 
 Devnet SOL: devnet's RPC faucet now answers "closed" (HTTP 410), so **Get test SOL** copies your address and opens
 [faucet.solana.com](https://faucet.solana.com), which asks for a GitHub sign-in. Practice sign needs no SOL at all.
 
 ## How CoinGecko API is used
 
-CoinGecko data drives every answer Earshot speaks. The app never holds an API key: it calls a small Cloudflare Worker
-([`proxy/`](proxy)) that forwards an allow-list of routes to the CoinGecko Pro API with the key from the Worker's
-secret store, validates every parameter, caches responses and rate-limits each client.
+CoinGecko data drives every number Earshot speaks or shows. The app never holds an API key: it calls a small
+Cloudflare Worker ([`proxy/`](proxy)) that forwards an allow-list of routes to the CoinGecko Pro API with the key from
+the Worker's secret store, validates every parameter, caches responses and rate-limits each client.
 
-| Feature                                                            | Endpoint (via the proxy)                                          |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Live prices in answers, portfolio and every send's dollar value    | `/simple/price`                                                   |
-| Sonified chart and spoken chart summary                            | `/coins/{id}/ohlc` (24 h: 30-minute candles, 7 d: 4-hour candles) |
-| Charts for any Solana token: paste its address on the chart screen | `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`     |
-| "Is it safe?": mint/freeze authority, honeypot, holders, GT score  | `/onchain/networks/solana/tokens/{address}/info`                  |
-| Liquidity for the safety answer                                    | `/onchain/networks/solana/tokens/{address}`                       |
-| Watched mainnet wallet: every holding with USD value               | `/onchain/wallets/{address}/balances`                             |
-| Turning a spoken name ("popcat") into a coin                       | `/search`, `/coins/{id}`                                          |
+| Feature                                                                                                           | Endpoint (via the proxy)                                          |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Live prices: answers, balances, sends typed in dollars, every send's dollar value and its "price used" time stamp | `/simple/price` (with `last_updated_at`)                          |
+| What an arriving payment is worth, said aloud as it lands                                                         | `/simple/price`                                                   |
+| Sonified chart, hollow and solid candles, spoken chart summary                                                    | `/coins/{id}/ohlc` (24 h: 30-minute candles, 7 d: 4-hour candles) |
+| Charts for any Solana token: paste its address on the chart screen                                                | `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}`     |
+| Token check: mint/freeze authority, honeypot, holders, GT score                                                   | `/onchain/networks/solana/tokens/{address}/info`                  |
+| Liquidity for the token check                                                                                     | `/onchain/networks/solana/tokens/{address}`                       |
+| Watched mainnet wallet: every holding with USD value and 24-hour change                                           | `/onchain/wallets/{address}/balances`                             |
+| Turning a spoken name ("popcat") into a coin                                                                      | `/search`, `/coins/{id}`                                          |
 
 Data is attributed wherever it is shown ("Data provided by CoinGecko", linking to coingecko.com; "On-chain data
 provided by GeckoTerminal" where onchain data appears).
@@ -78,20 +107,49 @@ token Earshot can name without a search.
   end-to-end script passed 11 of 11 flows, see
   [`docs/verification/2026-12-10-fakewallet-e2e-template.txt`](docs/verification/2026-12-10-fakewallet-e2e-template.txt).
 - **Seeker Connect over Mobile Wallet Adapter** ([`components/seeker-wallet-provider.tsx`](components/seeker-wallet-provider.tsx)):
-  authorize and restore, Sign In With Solana (Verify this wallet), `signTransactions` (Practice sign) and
-  `signAndSendTransactions` (Send) on devnet. Keys never leave the wallet.
+  authorize and restore, `signTransactions` (Practice sign) and `signAndSendTransactions` (Send) on devnet. Keys never
+  leave the wallet.
 - **Solana RPC** ([`lib/solana.ts`](lib/solana.ts)): balances, fee estimates with `getFeeForMessage`, recipient
-  account checks, confirmation, and recent activity parsed into "Sent 0.1 SOL to Dana yesterday at 7 PM".
+  account checks, confirmation as confirmed, failed or timed out, the balance watch behind the arrival signal, and
+  recent activity parsed into "Sent 0.1 SOL to Dana yesterday at 7 PM".
 - **Seeker extras:** `.skr` names resolve both ways with Solana Mobile's
   [`@solana-mobile/skr-domain`](https://www.npmjs.com/package/@solana-mobile/skr-domain) ([`lib/skr.ts`](lib/skr.ts)),
-  so a recipient is heard as "dana.skr", not 44 characters; SKR is one tap away on the chart screen.
+  so a recipient is heard as "dana.skr", not 44 characters, and your own `.skr` name is shown and shared on Receive;
+  SKR is one tap away on the chart screen.
+- **Only on a phone:** the speaker, the vibration motor, the touch screen as a chart you drag across, the camera for
+  QR codes, the microphone for questions, TalkBack, and the wallet app on the same device.
 
 ## Accessibility, measured
 
-`test/a11y-audit.test.tsx` renders all nine screens (including the pre-sign review) and checks every control a
-TalkBack user can act on. Result: **74 of 74 controls have an accessible name, a role and a touch target of at least
-48 dp** ([`docs/measurement/label-audit.json`](docs/measurement/label-audit.json)). Reproduce with
-`WRITE_AUDIT=1 npx vitest run test/a11y-audit.test.tsx`.
+Two audits run with the tests. Both are reproducible, and both write their raw numbers to
+[`docs/measurement/`](docs/measurement).
+
+**Screen reader.** [`test/a11y-audit.test.tsx`](test/a11y-audit.test.tsx) renders all ten screens and the pre-sign
+review, and checks every control a TalkBack user can act on. Result: **107 of 107 controls have an accessible name, a
+role and a touch target of at least 48 dp** ([`label-audit.json`](docs/measurement/label-audit.json)). The
+chart is one adjustable control for touch and for TalkBack.
+
+**Colour vision.** [`test/colour-audit.test.ts`](test/colour-audit.test.ts) checks both palettes for typical vision
+and for protanopia, deuteranopia, tritanopia and achromatopsia, simulated with Machado, Oliveira and Fernandes (2009)
+at full severity ([`lib/colour.ts`](lib/colour.ts)). Results, from
+[`colour-audit.json`](docs/measurement/colour-audit.json):
+
+- Text contrast, worst case over all five kinds of vision: 8.5:1 in the dark palette (AAA is 7:1) and 5.3:1 in the
+  light one (AA is 4.5:1).
+- Signal colours against the surfaces they are drawn on, worst case: 7.3:1 dark, 4.8:1 light.
+- Signal colours that can stand in for each other (up and down; done, check and stop) stay at least 13.5 apart in
+  OKLab distance in the dark palette and 15.1 in the light one, for typical vision and all three dichromacies. A
+  just-noticeable difference is about 2.
+- Rising is blue and falling is orange. A common chart red and green (#D32F2F, #2E7D32) are 29.2 apart for typical
+  vision and 6.7 under simulated deuteranopia; Earshot's blue and orange are 26.3 and 24.1.
+- Without any colour, signals differ only by lightness, which is not enough to rely on. That is why every signal has
+  its own shape and word.
+
+These are simulations and automated checks, not tests with blind or colour-blind people. Text also follows the system
+font size; the layouts were checked in a browser preview at a width equivalent to 160 % text, and still need checking on
+a phone.
+
+Reproduce with `WRITE_AUDIT=1 npx vitest run test/a11y-audit.test.tsx test/colour-audit.test.ts`.
 
 ## Architecture
 
@@ -99,11 +157,20 @@ TalkBack user can act on. Result: **74 of 74 controls have an accessible name, a
 Android phone                                         Cloudflare Worker (proxy/)
 ┌───────────────────────────────┐   HTTPS, no key   ┌──────────────────────────┐   key   ┌───────────────┐
 │ Earshot (Expo / React Native) │ ────────────────▶ │ allow-list, validation,  │ ──────▶ │ CoinGecko API │
-│  speech in/out, sonify, UI    │                   │ cache, per-IP limits     │         └───────────────┘
+│  speech in/out, signals, UI   │                   │ cache, per-IP limits     │         └───────────────┘
 │  Seeker Connect ── MWA ───────┼──▶ wallet app (Fake Wallet / Seeker) signs
-│  Solana RPC (devnet) ─────────┼──▶ balances, fees, sends, history
+│  Solana RPC (devnet) ─────────┼──▶ balances, fees, sends, arrivals, history
 └───────────────────────────────┘
 ```
+
+- `app/`: ten screens. `components/`: the accessible controls ([`ui.tsx`](components/ui.tsx)), the signal shapes
+  ([`glyph.tsx`](components/glyph.tsx)), the chart ([`price-chart.tsx`](components/price-chart.tsx)), the QR code
+  ([`qr-code.tsx`](components/qr-code.tsx)) and the arrival watcher.
+- `lib/`: logic as pure functions with tests: the question grammar, the pre-sign summary and receipt
+  ([`presign.ts`](lib/presign.ts)), signals, sonification, chart geometry, the QR encoder ([`qr.ts`](lib/qr.ts), whose
+  output an independent decoder reads back in the tests) and colour maths.
+- No icon font, image or SVG library: shapes, candles and the QR code are drawn from plain views, so nothing native
+  was added to the official template for them.
 
 ## Build from source
 
@@ -113,7 +180,7 @@ Requirements: Node 22+, JDK 17, Android SDK (platform 37, build-tools 37, NDK 27
 npm install
 cp .env.example .env          # set EXPO_PUBLIC_EARSHOT_PROXY_URL
 npm run android               # debug build on a connected device or emulator
-npm test                      # unit and accessibility tests
+npm test                      # unit tests and both audits
 ```
 
 On Windows, `plugins/with-short-cmake-object-paths.js` keeps the native build under the 260-character path limit.
@@ -135,6 +202,7 @@ Deploy it: `npx wrangler deploy`, then `npx wrangler secret put COINGECKO_API_KE
 - No API key in the app or the repository; the key lives only in the Worker's secret store.
 - Earshot never holds keys and never signs on its own: every transaction goes to your wallet for approval.
 - Devnet only for sends: test SOL with no real value. A watched mainnet address is read only.
+- Earshot sends SOL only. It does not buy, sell or swap, and it shows no profit or loss.
 - No account, no analytics. Spoken questions go to the phone's own speech recognizer; contacts and settings stay on the
   phone.
 
