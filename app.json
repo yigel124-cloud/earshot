@@ -49,7 +49,8 @@
           }
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "./plugins/with-short-cmake-object-paths"
     ],
     "experiments": {
       "reactCompiler": true,

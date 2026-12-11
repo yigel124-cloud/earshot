@@ -1,0 +1,28 @@
+# Fake Wallet end-to-end run on the untouched template (before any feature code)
+# Date: 2026-12-10 ~21:50 PT
+# Device: MuMu Player 12 instance, Android 12 (API 32), x86_64
+# Wallet: fakewallet-v1-debug.apk from solana-mobile/mobile-wallet-adapter v2.2.1 (sha256 d9f8a935...00bf8)
+# App: debug build of commit 26f632a + the Windows CMake path plugin, served by Metro
+# Command: ADB=<sdk>/platform-tools/adb bash e2e/fakewallet.sh
+
+=== preflight ===
+  app:    com.earshot.app
+  wallet: com.solana.mobilewalletadapter.fakewallet
+  baseline: disconnected
+
+=== flows ===
+  PASS   connect binds an account
+  PASS   balance is read
+  PASS   sign message reports success
+  PASS   sign in reports success
+  PASS   cluster switches to testnet
+  PASS   cluster switches back to devnet
+  PASS   disconnect clears the account
+
+=== wallet-side failures ===
+  PASS   declined authorization (text="Connection declined")
+  PASS   wallet internal error (text="Something went wrong")
+  PASS   unsupported cluster (text="Something went wrong")
+  PASS   invalid payload (text="Something went wrong")
+
+=== 11 passed, 0 failed ===
