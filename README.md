@@ -13,9 +13,12 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 Mobile Apps track. Everything in this repository was built from 2026-12-10 onwards; the first commit is the untouched
 official template.
 
-> Status: in active development for the hackathon. The APK link, demo video, screenshots and deployed proxy URL are
-> added below as they go live. Unit tests, both audits, the type check, lint and the Android JavaScript bundle pass;
-> what still has to be confirmed on a phone for this version is listed in
+[![Android APK](https://github.com/yigel124-cloud/earshot/actions/workflows/apk.yml/badge.svg)](https://github.com/yigel124-cloud/earshot/actions/workflows/apk.yml)
+[![CoinGecko proxy](https://github.com/yigel124-cloud/earshot/actions/workflows/proxy.yml/badge.svg)](https://github.com/yigel124-cloud/earshot/actions/workflows/proxy.yml)
+
+> Status: in active development for the hackathon. The release link, demo video and phone screenshots are added below
+> as they go live. Unit tests, both audits, the type check and lint pass, and GitHub builds the release APK from every
+> change to the app (the badges above). What still has to be confirmed on a phone for this version is listed in
 > [`docs/device-checklist.md`](docs/device-checklist.md).
 
 <p>
