@@ -50,7 +50,9 @@
         }
       ],
       "expo-web-browser",
-      "./plugins/with-short-cmake-object-paths"
+      "./plugins/with-short-cmake-object-paths",
+      "expo-speech-recognition",
+      "expo-audio"
     ],
     "experiments": {
       "reactCompiler": true,
