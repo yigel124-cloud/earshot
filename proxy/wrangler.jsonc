@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "earshot-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Per-IP rate limit, on top of the per-isolate limits in src/index.ts.
+  "ratelimits": [{ "name": "PER_IP", "namespace_id": "4401", "simple": { "limit": 120, "period": 60 } }]
+  // The CoinGecko key is a secret, never a var: `npx wrangler secret put COINGECKO_API_KEY`.
+}

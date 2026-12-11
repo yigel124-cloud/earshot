@@ -1,0 +1,3 @@
+# Copy to .dev.vars (git-ignored) for `npm run dev`. Leave the value empty to use the
+# keyless public API; the Analyst-only routes then answer 503 needs_key.
+COINGECKO_API_KEY=
