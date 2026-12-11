@@ -96,7 +96,7 @@ export async function answer(intent: Intent, ctx: AnswerContext): Promise<Answer
         const value = await ctx.getWatchValue()
         const top = value.holdings.filter((h) => (h.valueUsd ?? 0) > 0).slice(0, 3)
         parts.push(
-          `Your watched mainnet wallet is worth about ${spokenUsd(value.totalUsd)}, across ${plural(value.holdings.length, 'token')}.`,
+          `Your watched mainnet wallet is worth about ${spokenUsd(value.totalUsd)}, across ${plural(value.tokenCount, 'token')}.`,
         )
         if (top.length) {
           parts.push(`Largest: ${top.map((h) => `${h.symbol}, ${spokenUsd(h.valueUsd ?? 0)}`).join('; ')}.`)

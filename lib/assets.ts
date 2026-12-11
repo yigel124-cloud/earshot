@@ -1,6 +1,6 @@
 // Tokens Earshot can name without a search. Coin ids, mints and decimals were read from
-// CoinGecko's /coins/{id} (platforms.solana, detail_platforms.solana.decimal_place); run
-// `node scripts/verify-assets.mjs` against the proxy to check them again.
+// CoinGecko's /coins/{id} (detail_platforms.solana); `test/live-proxy.test.ts` checks them
+// against CoinGecko again (LIVE_PROXY=1).
 //
 // Aliases include what speech recognition tends to hear: "SOL" often comes back as "soul".
 

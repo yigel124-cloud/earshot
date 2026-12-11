@@ -3,11 +3,20 @@ import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Attribution, BigButton, Body, Choice, Field, Heading, Said, Screen, useTheme } from '@/components/ui'
+import { isSolanaAddress } from '@/lib/address'
 import { chartAnswer } from '@/lib/answer'
-import { ASSETS, assetById } from '@/lib/assets'
+import { ASSETS, assetById, assetByMint } from '@/lib/assets'
 import { playWav, stopSound } from '@/lib/audio'
 import { describeCandle } from '@/lib/chart'
-import { DataError, getCoinCandles, getSolanaMint, getToken, getTokenInfo, searchCoins } from '@/lib/coingecko'
+import {
+  DataError,
+  getCoinCandles,
+  getSolanaMint,
+  getToken,
+  getTokenCandles,
+  getTokenInfo,
+  searchCoins,
+} from '@/lib/coingecko'
 import { formatPercent, formatUsd } from '@/lib/format'
 import { assessSafety, safetyFacts } from '@/lib/safety'
 import { sonify, tone, vibrationPattern } from '@/lib/sonify'
@@ -16,7 +25,8 @@ import { say, stopSpeaking } from '@/lib/speech'
 const QUICK = ['solana', 'seeker', 'jupiter-exchange-solana', 'bonk', 'dogwifcoin', 'jito-governance-token']
 
 interface Target {
-  id: string
+  /** CoinGecko coin id; null for a token CoinGecko only knows onchain, charted from its pools. */
+  id: string | null
   symbol: string
   mint?: string
 }
@@ -45,8 +55,8 @@ export default function ChartScreen() {
   }
 
   const candles = useQuery({
-    queryKey: ['candles', target.id, days],
-    queryFn: () => getCoinCandles(target.id, days),
+    queryKey: ['candles', target.id ?? target.mint, days],
+    queryFn: () => (target.id ? getCoinCandles(target.id, days) : getTokenCandles(target.mint as string, days)),
     staleTime: 120_000,
   })
   const data = useMemo(() => candles.data ?? [], [candles.data])
@@ -95,6 +105,10 @@ export default function ChartScreen() {
   async function findOther() {
     const query = search.trim()
     if (!query) return
+    if (isSolanaAddress(query)) {
+      await showAddress(query)
+      return
+    }
     try {
       const [hit] = await searchCoins(query)
       if (!hit) {
@@ -109,10 +123,36 @@ export default function ChartScreen() {
     }
   }
 
+  /** A pasted mint address: a listed coin gets its CoinGecko chart, anything else its pool's candles. */
+  async function showAddress(mint: string) {
+    const known = assetByMint(mint)
+    if (known) {
+      setTarget({ id: known.id, symbol: known.symbol, mint })
+      setPicked(null)
+      void speak(`Showing ${known.name}, ${known.symbol}.`)
+      return
+    }
+    try {
+      const token = (await getToken(mint)) as { data?: { attributes?: { name?: string; symbol?: string } } }
+      const name = token.data?.attributes?.name || 'this token'
+      const symbol = token.data?.attributes?.symbol || 'Token'
+      const label = name.toLowerCase() === symbol.toLowerCase() ? symbol : `${name}, ${symbol}`
+      setTarget({ id: null, symbol, mint })
+      setPicked(null)
+      void speak(`Showing ${label}, from its most traded pool on GeckoTerminal.`)
+    } catch (error) {
+      if (error instanceof DataError && error.status === 404) {
+        void speak('CoinGecko knows no token at that address. Check that it is a token address, not a wallet.')
+      } else {
+        void speak(error instanceof DataError ? error.message : 'Search failed. Try again.')
+      }
+    }
+  }
+
   async function checkSafety() {
     setChecking(true)
     try {
-      const mint = target.mint ?? (await getSolanaMint(target.id))
+      const mint = target.mint ?? (target.id ? await getSolanaMint(target.id) : null)
       if (!mint) {
         void speak(`${target.symbol} is not a Solana token, so there is no onchain safety data for it.`)
         return
@@ -137,7 +177,7 @@ export default function ChartScreen() {
     <Screen title={`${target.symbol} chart`} footer={<Attribution onchain />}>
       <Choice
         label="Token"
-        value={target.id}
+        value={target.id ?? ''}
         onChange={(id) => {
           const asset = assetById(id)!
           setTarget({ id: asset.id, symbol: asset.symbol, mint: asset.mint })
@@ -242,7 +282,7 @@ export default function ChartScreen() {
 
       <Field
         label="Another token"
-        hint="Type a name or symbol, then choose Find"
+        hint="Type a name or symbol, or paste a Solana token address, then choose Find"
         value={search}
         onChangeText={setSearch}
         autoCapitalize="none"

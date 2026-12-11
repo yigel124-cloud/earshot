@@ -133,7 +133,11 @@ export function assessSafety(facts: SafetyFacts): SafetyReport {
         ? 'few warning signs'
         : 'not enough data'
 
-  const label = facts.symbol ? `${facts.name}, ${facts.symbol}` : facts.name
+  // "POPCAT, POPCAT" says the same word twice; name it once when name and symbol match.
+  const label =
+    facts.symbol && facts.symbol.toLowerCase() !== facts.name.toLowerCase()
+      ? `${facts.name}, ${facts.symbol}`
+      : facts.name
   const spoken = [
     `${label}: ${level}.`,
     ...serious,

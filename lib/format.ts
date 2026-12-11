@@ -24,8 +24,9 @@ export function spokenUsd(value: number): string {
   if (abs >= 1_000_000) return `${sign}${trim(abs / 1_000_000, 2)} million dollars`
   if (abs >= 10_000) return `${sign}${usd0.format(abs)}`
   if (abs >= 1) return `${sign}${usd2.format(abs)}`
-  const cents = Math.round(abs * 100)
-  if (cents >= 1) return `${sign}${cents} ${cents === 1 ? 'cent' : 'cents'}`
+  // Under ten cents keep one decimal, so a 2.4-cent token's chart points don't all sound alike.
+  const cents = abs * 100 >= 9.95 ? String(Math.round(abs * 100)) : trim(abs * 100, 1)
+  if (Number(cents) >= 1) return `${sign}${cents} ${cents === '1' ? 'cent' : 'cents'}`
   if (abs === 0) return 'zero dollars'
   return `${sign}less than one cent`
 }
@@ -74,7 +75,7 @@ export function formatAmount(amount: number, maxDecimals = 9): string {
 
 /** A whole number of things: "1 token", "3 tokens". */
 export function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`
+  return `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`
 }
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']

@@ -48,6 +48,7 @@ describe('answer', () => {
       ctx({
         getWatchValue: async () => ({
           totalUsd: 1234.5,
+          tokenCount: 2,
           holdings: [
             {
               mint: 'a',
@@ -110,7 +111,7 @@ describe('answer', () => {
 
   it('reads safety from onchain data', async () => {
     const result = await answer(parseIntent('Is BONK safe?'), ctx())
-    expect(result.text).toMatch(/^Bonk, BONK: few warning signs\./)
+    expect(result.text).toMatch(/^Bonk: few warning signs\./)
     expect(result.text).toContain('No one can mint more or freeze tokens.')
   })
 

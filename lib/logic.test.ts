@@ -205,6 +205,7 @@ describe('token safety', () => {
     )
     expect(report.level).toBe('few warning signs')
     expect(report.facts).toContain('The issuer can freeze accounts, as is normal for a regulated stablecoin.')
+    expect(report.spoken).toMatch(/^USDC: few warning signs\./)
   })
 
   it('says when there is not enough data', () => {

@@ -75,7 +75,7 @@ vi.mock('@/lib/coingecko', async (importOriginal) => ({
   getPrices: async () => ({ solana: { usd: 57.75, change24h: -5.1, updatedAt: Date.now() } }),
   getCoinCandles: async () =>
     [60.9, 61.2, 60.1, 59.5, 58.2, 57.75].map((c, i) => ({ t: Date.now() - (6 - i) * HOUR, o: c, h: c, l: c, c })),
-  getWalletBalances: async () => ({ totalUsd: 100, holdings: [] }),
+  getWalletBalances: async () => ({ totalUsd: 100, tokenCount: 0, holdings: [] }),
 }))
 
 import AskScreen from '@/app/ask'

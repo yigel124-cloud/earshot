@@ -26,6 +26,8 @@ describe('formatUsd', () => {
 describe('spokenUsd', () => {
   it('says cents under a dollar and words for millions', () => {
     expect(spokenUsd(0.43)).toBe('43 cents')
+    expect(spokenUsd(0.0236)).toBe('2.4 cents')
+    expect(spokenUsd(0.0997)).toBe('10 cents')
     expect(spokenUsd(0.01)).toBe('1 cent')
     expect(spokenUsd(0.0004)).toBe('less than one cent')
     expect(spokenUsd(57.75)).toBe('$57.75')

@@ -49,7 +49,7 @@ export default function PortfolioScreen() {
     }
     if (watch.data) {
       parts.push(
-        `Watched mainnet wallet: about ${spokenUsd(watch.data.totalUsd)} in ${plural(watch.data.holdings.length, 'token')}.`,
+        `Watched mainnet wallet: about ${spokenUsd(watch.data.totalUsd)} in ${plural(watch.data.tokenCount, 'token')}.`,
       )
       for (const holding of watch.data.holdings.slice(0, 5)) {
         parts.push(
@@ -120,12 +120,12 @@ export default function PortfolioScreen() {
           {watch.data ? (
             <>
               <Card
-                label={`Total about ${formatUsd(watch.data.totalUsd)} in ${plural(watch.data.holdings.length, 'token')}`}
+                label={`Total about ${formatUsd(watch.data.totalUsd)} in ${plural(watch.data.tokenCount, 'token')}`}
               >
                 <Text style={{ color: theme.text, fontSize: 28, fontWeight: '800' }}>
                   {formatUsd(watch.data.totalUsd)}
                 </Text>
-                <Text style={{ color: theme.muted, fontSize: 17 }}>{plural(watch.data.holdings.length, 'token')}</Text>
+                <Text style={{ color: theme.muted, fontSize: 17 }}>{plural(watch.data.tokenCount, 'token')}</Text>
               </Card>
               {watch.data.holdings.slice(0, 20).map((holding) => (
                 <Card

@@ -106,13 +106,17 @@ export interface Holding {
 
 export interface WalletValue {
   totalUsd: number
+  /** How many tokens the wallet holds; `holdings` lists only the 50 most valuable. */
+  tokenCount: number
   holdings: Holding[]
 }
 
 /** Every token a mainnet wallet holds, valued by CoinGecko (Analyst plan). */
 export async function getWalletBalances(address: string): Promise<WalletValue> {
   const body = await get<{
-    data?: { attributes?: { total_value_usd?: string; balances?: Record<string, unknown>[] } }
+    data?: {
+      attributes?: { total_value_usd?: string; total_holdings?: number | string; balances?: Record<string, unknown>[] }
+    }
   }>('wallet-balances', { address })
   const attributes = body.data?.attributes
   const holdings: Holding[] = (attributes?.balances ?? []).map((row) => {
@@ -134,8 +138,10 @@ export async function getWalletBalances(address: string): Promise<WalletValue> {
     }
   })
   const total = Number(attributes?.total_value_usd ?? NaN)
+  const count = Number(attributes?.total_holdings ?? NaN)
   return {
     totalUsd: Number.isFinite(total) ? total : holdings.reduce((sum, h) => sum + (h.valueUsd ?? 0), 0),
+    tokenCount: Number.isFinite(count) && count >= holdings.length ? count : holdings.length,
     holdings,
   }
 }

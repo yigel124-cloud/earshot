@@ -1,0 +1,17 @@
+Earshot live proxy check, 2026-12-11 08:32 UTC
+Proxy: wrangler dev on 127.0.0.1:8787 with the CoinGecko Analyst key (key not shown).
+Command: LIVE_PROXY=1 npx vitest run test/live-proxy.test.ts --reporter=verbose
+
+[vitest-native] engine: native — real react-native@0.88.0 (platform android)
+ RUN  v5.1.2 E:/earshot
+ ✓ test/live-proxy.test.ts > live proxy > uses the CoinGecko key 18ms
+ ✓ test/live-proxy.test.ts > live proxy > matches every token in lib/assets.ts to its CoinGecko mint, decimals and symbol 63ms
+ ✓ test/live-proxy.test.ts > live proxy > prices coins and charts them 190ms
+ ✓ test/live-proxy.test.ts > live proxy > charts a token from its pools, oldest candle first 18ms
+ ✓ test/live-proxy.test.ts > live proxy > reads safety signals and liquidity 12ms
+ ✓ test/live-proxy.test.ts > live proxy > values a watched wallet 428ms
+ ✓ test/live-proxy.test.ts > live proxy > turns a spoken name into a coin and its mint 12ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:32:25
+   Duration  1.50s (tests 53%, import 29%, setup 15%, transform 2%)
