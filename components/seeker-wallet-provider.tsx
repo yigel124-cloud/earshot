@@ -34,6 +34,8 @@ export interface SeekerWalletContextValue {
   disconnect: () => Promise<void>
   identity: DappIdentity
   sendTransactions: (instructions: Instruction[]) => Promise<string>
+  /** Asks the wallet to sign without submitting; resolves the signed transaction bytes. */
+  signTransactions: (instructions: Instruction[]) => Promise<Uint8Array>
   signIn: (payload?: SeekerSignInPayload) => Promise<SeekerSignInResult>
   signMessages: (message: Uint8Array) => Promise<Uint8Array>
 }
@@ -80,6 +82,19 @@ export function SeekerWalletProvider({
       return account
     }
 
+    async function compile(instructions: Instruction[]) {
+      const { address } = connected()
+      const { value: latestBlockhash } = await client.rpc.getLatestBlockhash().send()
+      const transaction = pipe(
+        createTransactionMessage({ version: 0 }),
+        (message) => setTransactionMessageFeePayer(address, message),
+        (message) => setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, message),
+        (message) => appendTransactionMessageInstructions(instructions, message),
+        compileTransaction,
+      )
+      return new Uint8Array(getTransactionEncoder().encode(transaction))
+    }
+
     return {
       account,
       chain,
@@ -95,18 +110,14 @@ export function SeekerWalletProvider({
       },
       identity,
       async sendTransactions(instructions) {
-        const { address } = connected()
-        const { value: latestBlockhash } = await client.rpc.getLatestBlockhash().send()
-        const transaction = pipe(
-          createTransactionMessage({ version: 0 }),
-          (message) => setTransactionMessageFeePayer(address, message),
-          (message) => setTransactionMessageLifetimeUsingBlockhash(latestBlockhash, message),
-          (message) => appendTransactionMessageInstructions(instructions, message),
-          compileTransaction,
-        )
-        const payload = new Uint8Array(getTransactionEncoder().encode(transaction))
+        const payload = await compile(instructions)
         const [signature] = await (await seeker()).signAndSendTransactions([payload])
         return getBase58Decoder().decode(signature)
+      },
+      async signTransactions(instructions) {
+        const payload = await compile(instructions)
+        const [signed] = await (await seeker()).signTransactions([payload])
+        return signed
       },
       async signIn(payload) {
         const client = await seeker()
