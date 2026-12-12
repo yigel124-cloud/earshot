@@ -1,0 +1,25 @@
+Earshot live proxy check against the deployed Worker, 2026-12-12 00:02 to 00:03 UTC
+Proxy: https://earshot-proxy.yigel124.workers.dev on Cloudflare Workers, with a CoinGecko Analyst key in the
+Worker's secret store. The key is not shown and was not needed to make this log: the test only calls the proxy.
+Command: EXPO_PUBLIC_EARSHOT_PROXY_URL=https://earshot-proxy.yigel124.workers.dev LIVE_PROXY=1 npx vitest run test/live-proxy.test.ts --reporter=verbose
+
+First run, 00:02 UTC: 6 of 7 passed. "values a watched wallet" failed once. It was the first, uncached request
+for a wallet with 3,153 holdings; after about five seconds the proxy answered with an error, because its request
+to CoinGecko failed or timed out. The app shows that as "The price service had a problem. Try again shortly."
+The same request answered in 0.3 seconds a minute later.
+
+Second run, 00:03 UTC: 7 of 7 passed. Its output follows; the start time it prints is Pacific time.
+
+[vitest-native] engine: native — real react-native@0.88.0 (platform android)
+ RUN  v5.1.2 earshot
+ ✓ test/live-proxy.test.ts > live proxy > uses the CoinGecko key 256ms
+ ✓ test/live-proxy.test.ts > live proxy > matches every token in lib/assets.ts to its CoinGecko mint, decimals and symbol 795ms
+ ✓ test/live-proxy.test.ts > live proxy > prices coins and charts them 268ms
+ ✓ test/live-proxy.test.ts > live proxy > charts a token from its pools, oldest candle first 133ms
+ ✓ test/live-proxy.test.ts > live proxy > reads safety signals and liquidity 373ms
+ ✓ test/live-proxy.test.ts > live proxy > values a watched wallet 280ms
+ ✓ test/live-proxy.test.ts > live proxy > turns a spoken name into a coin and its mint 164ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:03:12
+   Duration  2.93s (tests 82%, import 11%, setup 7%, transform 1%)

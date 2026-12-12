@@ -1,5 +1,8 @@
 # Demo video: shot list (3:00 at most)
 
+A shorter version that can be recorded in one take, in Chinese, for the person holding the phone:
+[`record-video.zh-CN.md`](record-video.zh-CN.md).
+
 The rule from the listing: up to three minutes, viewable by anyone with the link, showing the wallet flow on a Seeker,
 an Android device or an emulator with Fake Wallet. Record on a real phone if at all possible: an emulator has no
 vibration and often no speech. Turn the volume up, and put the phone on a table for the vibration shots so the buzz

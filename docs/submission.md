@@ -7,7 +7,9 @@ Items marked **TODO** depend on the repo, release, video or team details.
 
 ## "Link to your submission"
 
-**TODO:** the GitHub release page with the APK, e.g. `https://github.com/yigel124-cloud/earshot/releases/tag/v1.0.0`
+https://github.com/yigel124-cloud/earshot/releases/tag/v1.0.0
+
+(If a later version is released before the deadline, use its page instead.)
 
 ## 1. Public GitHub repository
 
@@ -15,7 +17,7 @@ https://github.com/yigel124-cloud/earshot
 
 ## 2. Link to your installable APK (a GitHub release works)
 
-**TODO:** `https://github.com/yigel124-cloud/earshot/releases/download/v1.0.0/earshot-1.0.0.apk`
+https://github.com/yigel124-cloud/earshot/releases/download/v1.0.0/earshot-v1.0.0.apk
 
 ## 3. Demo video, up to 3 minutes (YouTube, Loom or X), viewable by anyone with the link, showing the wallet flow
 

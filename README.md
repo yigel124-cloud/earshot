@@ -16,10 +16,10 @@ official template.
 [![Android APK](https://github.com/yigel124-cloud/earshot/actions/workflows/apk.yml/badge.svg)](https://github.com/yigel124-cloud/earshot/actions/workflows/apk.yml)
 [![CoinGecko proxy](https://github.com/yigel124-cloud/earshot/actions/workflows/proxy.yml/badge.svg)](https://github.com/yigel124-cloud/earshot/actions/workflows/proxy.yml)
 
-> Status: in active development for the hackathon. The release link, demo video and phone screenshots are added below
-> as they go live. Unit tests, both audits, the type check and lint pass, and GitHub builds the release APK from every
-> change to the app (the badges above). What still has to be confirmed on a phone for this version is listed in
-> [`docs/device-checklist.md`](docs/device-checklist.md).
+> Status: **[v1.0.0 is released](https://github.com/yigel124-cloud/earshot/releases/tag/v1.0.0)**, with an APK built
+> by GitHub against the deployed proxy. The demo video and phone screenshots are added below as they go live. Unit
+> tests, both audits, the type check and lint pass. What still has to be confirmed on a phone for this version is
+> listed in [`docs/device-checklist.md`](docs/device-checklist.md).
 
 <p>
   <img src="docs/images/preview-home.png" width="48%" alt="Home screen on black: the wallet's balance, $86.63, as one large figure with a Hear it button beside it, then Send and Receive, and rows for Hear a chart, Ask and Settings." />
@@ -96,7 +96,9 @@ outline twice as thick; and **Light**. Text follows the system font size in all 
 1. Install **Fake Wallet** on an Android phone or emulator: `fakewallet-v1-debug.apk` from
    [solana-mobile/mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)
    (v2.2.1 tested).
-2. Install the **Earshot APK**: _link added with the first release_.
+2. Install the **Earshot APK**:
+   [earshot-v1.0.0.apk](https://github.com/yigel124-cloud/earshot/releases/download/v1.0.0/earshot-v1.0.0.apk)
+   (97 MB, for arm64 phones and x86_64 emulators, signed with the debug key).
 3. Open Earshot → **Connect wallet** → approve in Fake Wallet, then tap **Hear it** next to the balance.
 4. **Hear a chart** → **Play chart** (turn the volume up), then drag a finger across the candles.
 5. **Send** → **Contacts** → add a name and any devnet address → back → choose the contact → amount `0.01`, or switch
@@ -136,6 +138,10 @@ Every route above was checked against the live API with the Analyst key on 2026-
 app uses: [`test/live-proxy.test.ts`](test/live-proxy.test.ts), 7 of 7 passing
 ([log](docs/verification/2026-12-11-live-proxy.txt)). The same run confirms the mint, decimals and symbol of every
 token Earshot can name without a search.
+
+The deployed proxy is at `https://earshot-proxy.yigel124.workers.dev` (`/health` shows whether it is using the key).
+The same seven checks ran against it on 2026-12-12 UTC: 7 of 7 passing, after the watched-wallet route failed once on
+its first, uncached call ([log](docs/verification/2026-12-12-live-proxy-deployed.txt)).
 
 ## How Solana Mobile is used
 
