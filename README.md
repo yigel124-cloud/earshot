@@ -126,7 +126,7 @@ Devnet SOL: devnet's RPC faucet now answers "closed" (HTTP 410), so **Get test S
 
 ## How CoinGecko API is used
 
-CoinGecko data drives every number Earshot speaks or shows. The app never holds an API key: it calls a small
+CoinGecko supplies the market prices, chart candles, token signals and watched-wallet valuations that Earshot speaks or shows. Solana balances, network fees and transaction status come from RPC. The app never holds an API key: it calls a small
 Cloudflare Worker ([`proxy/`](proxy)) that forwards an allow-list of routes to the CoinGecko Pro API with the key from
 the Worker's secret store, validates every parameter, caches responses and rate-limits each client.
 
@@ -266,6 +266,13 @@ Both the proxy and the APK can also be built by GitHub, with nothing installed l
 - Earshot sends SOL only. It does not buy, sell or swap, and it shows no profit or loss.
 - No account, no analytics. Spoken questions go to the phone's own speech recognizer; contacts and settings stay on the
   phone.
+
+## Team
+
+- [@Ggagagqmdk](https://x.com/Ggagagqmdk)
+- [@Stella49377834](https://x.com/Stella49377834)
+- [@XDavid796994](https://x.com/XDavid796994)
+- [@yin_yiping](https://x.com/yin_yiping)
 
 ## License
 
