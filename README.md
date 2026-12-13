@@ -17,9 +17,19 @@ official template.
 [![CoinGecko proxy](https://github.com/yigel124-cloud/earshot/actions/workflows/proxy.yml/badge.svg)](https://github.com/yigel124-cloud/earshot/actions/workflows/proxy.yml)
 
 > Status: **[v1.0.0 is released](https://github.com/yigel124-cloud/earshot/releases/tag/v1.0.0)**, with an APK built
-> by GitHub against the deployed proxy. The demo video and phone screenshots are added below as they go live. Unit
-> tests, both audits, the type check and lint pass. What still has to be confirmed on a phone for this version is
-> listed in [`docs/device-checklist.md`](docs/device-checklist.md).
+> by GitHub against the deployed proxy. **[Watch the Android demo on YouTube (2:52)](https://youtube.com/shorts/2gxCMiI_aCM).**
+> Unit tests, both audits, the type check and lint pass. Device-specific checks are listed in
+> [`docs/device-checklist.md`](docs/device-checklist.md).
+
+## Demo
+
+[**Watch Earshot — Accessible Solana Wallet | Long Tail Demo**](https://youtube.com/shorts/2gxCMiI_aCM)
+
+For a zero-balance wallet, **Practice sign** requests a real wallet signature but does not broadcast the transaction.
+It does not produce a confirmed transfer or move funds. Actual devnet sends use **Confirm and sign** and require
+sufficient test SOL.
+
+## Screen previews
 
 <p>
   <img src="docs/images/preview-home.png" width="48%" alt="Home screen on black: the wallet's balance, $86.63, as one large figure with a Hear it button beside it, then Send and Receive, and rows for Hear a chart, Ask and Settings." />
@@ -30,8 +40,8 @@ official template.
   <img src="docs/images/preview-signals.png" width="48%" alt="Signals guide: a list where Up is a triangle pointing up, Down a triangle pointing down, Unchanged a flat bar, Done a tick in a circle and Received an arrow into a tray, each with its vibration rhythm written out." />
 </p>
 
-_These four are rendered from the app's own screens in a browser preview, with sample data. Screenshots from a phone
-replace them before submission._
+_These four are rendered from the app's own screens in a browser preview, with sample data. See the linked Android
+demo above for the recorded app walkthrough._
 
 ## What it does
 
