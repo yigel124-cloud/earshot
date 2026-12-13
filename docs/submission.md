@@ -35,13 +35,17 @@ Built from Solana Mobile's official expo-kit-minimal template, Earshot uses Seek
 
 ## 7. Team members' X handles
 
-@Stella49377834
+@Ggagagqmdk, @Stella49377834, @XDavid796994, @yin_yiping
 
 ## 8. Feedback on building with CoinGecko API (optional)
 
 Consistent numeric types and chronological ordering across OHLC and OHLCV responses would simplify parsing for audio charts and spoken token summaries.
 
 ## X post
+
+The submitter reported publishing the project post on X on 2026-12-13. Publisher: @Ggagagqmdk.
+
+Prepared post text:
 
 Meet Earshot: a Solana wallet companion built around speech, sound and touch. Hear your balance, explore audio charts and review devnet sends aloud.
 
