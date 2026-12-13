@@ -1,86 +1,50 @@
-# Earshot — Long Tail submission drafts (Seeker Mobile Apps)
+# Earshot — Long Tail submission materials (Seeker Mobile Apps)
 
-Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data
-Deadline: 2026-12-15 23:59:59 UTC (15:59:59 PT). The submitter fills in the form on Earn.
-
-Items marked **TODO** depend on the repo, release, video or team details.
+Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data/
+Deadline: 2026-12-15 23:59 UTC (2026-12-16 07:59 Beijing time).
 
 ## "Link to your submission"
 
 https://github.com/yigel124-cloud/earshot/releases/tag/v1.0.0
 
-(If a later version is released before the deadline, use its page instead.)
-
 ## 1. Public GitHub repository
 
 https://github.com/yigel124-cloud/earshot
 
-## 2. Link to your installable APK (a GitHub release works)
+## 2. Link to your installable APK
 
 https://github.com/yigel124-cloud/earshot/releases/download/v1.0.0/earshot-v1.0.0.apk
 
-## 3. Demo video, up to 3 minutes (YouTube, Loom or X), viewable by anyone with the link, showing the wallet flow
+## 3. Demo video (2:52)
 
-**TODO:** unlisted YouTube link (≤ 3:00).
+https://youtube.com/shorts/2gxCMiI_aCM
+
+Practice sign requests a wallet signature but does not broadcast a transaction or move funds. It must not be described as a confirmed transfer.
 
 ## 4. Project name and one-line pitch
 
-Earshot: a Solana wallet companion you can use by ear, by touch and without colour — hear your balance, hear the
-chart, hear what you're about to sign, hear the money arrive.
+Earshot: an Android Solana wallet companion that turns balances, charts and transaction reviews into speech, sound and touch, with visuals that do not rely on colour.
 
-## 5. What role does Coingecko API play in your project?
+## 5. What role does CoinGecko API play in your project?
 
-CoinGecko data is every number Earshot speaks or shows. Live prices (/simple/price) give each balance and each send
-its dollar value, let a send be typed in dollars, put a "price used" time stamp on the pre-sign check, and value a
-payment the moment it arrives ("Received 0.5 SOL, worth about $28.88"). Coin OHLC (/coins/{id}/ohlc) and onchain token
-OHLCV become the chart twice over: as five seconds of sound with clicks and vibrations on the biggest moves, and as
-candles that are hollow when the price rose and solid when it fell, so they read the same without colour. Onchain
-token info and token data (mint and freeze authority, honeypot flag, holder concentration, creator holding, liquidity,
-GT score) answer "Is this token safe?" with reasons, and name what the data does not say. The Analyst wallet balances
-endpoint values a watched mainnet wallet holding by holding, and /search turns a spoken token name into a coin. All
-calls go through our own Cloudflare Worker, which holds the key, allow-lists routes, validates parameters, caches and
-rate-limits; no key ships in the APK. Data is attributed on every screen that shows it.
+CoinGecko supplies Earshot's market prices, chart candles, token data and watched-wallet valuations. /simple/price adds USD estimates and price timestamps to SOL balances and send reviews, supports dollar-denominated input, and values incoming payments. Coin OHLC and Solana token OHLCV drive audio charts, haptic markers, spoken summaries and hollow/solid candles. Onchain token endpoints provide mint/freeze authority, honeypot, holder concentration, creator holdings, liquidity and GT score; Earshot explains available signals and missing data without declaring a token safe. The wallet balances endpoint provides a read-only mainnet portfolio view, while search and coin metadata resolve token names. Requests go through a Cloudflare Worker with route validation, caching and rate limits; the API key stays off the device. Solana balances, fees and transaction status come from RPC.
 
-## 6. How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)?
+## 6. How does your app use Solana Mobile?
 
-Earshot started from the official `expo-kit-minimal` template (`npx solana-mobile@latest create`) and uses Seeker
-Connect over Mobile Wallet Adapter for everything it signs, on devnet: authorize and restore, signTransactions
-("Practice sign": the wallet signs a transfer that Earshot reads back but does not send) and signAndSendTransactions (a
-real SOL transfer, after a spoken pre-sign check of amount, dollar value, recipient, fee, what is left and warnings,
-including a stop on look-alike addresses). Over Solana RPC it reads balances, fees (getFeeForMessage), recipient
-accounts and recent activity, tells a confirmed send from a failed or unconfirmed one, and watches the balance so it
-can announce an arriving payment. It resolves .skr names in both directions with Solana Mobile's skr-domain library so
-recipients are heard by name, and it draws the wallet's address as a QR code for Receive. Connect-and-sign was
-verified with Fake Wallet before any feature code (11/11 template end-to-end flows; log in docs/verification).
+Built from Solana Mobile's official expo-kit-minimal template, Earshot uses Seeker Connect over Mobile Wallet Adapter to connect and restore wallet authorization, sign transactions, and send SOL on devnet. Before approval, a spoken review covers the amount, USD estimate, recipient, network fee, remaining balance and warnings, including look-alike addresses. Practice sign uses signTransactions without broadcasting and is available with zero devnet SOL; actual sends use signAndSendTransactions and require sufficient funds. Solana RPC supplies balances, fee estimates, recipient checks, recent activity and confirmation status, and balance monitoring triggers incoming-payment announcements. The app resolves .skr names in both directions through @solana-mobile/skr-domain and displays a receive QR code. Mainnet wallet views are read-only; transfers remain on devnet.
 
 ## 7. Team members' X handles
 
-@Stella49377834 (the only handle so far; add teammates' handles here if anyone joins. Never invent handles.)
+@Stella49377834
 
-## 8. Any feedback on building with Coingecko API? (optional)
+## 8. Feedback on building with CoinGecko API (optional)
 
-- Onchain token info is excellent for accessibility: one call gives every safety signal we read aloud (mint and freeze
-  authority, honeypot flag, holder distribution, creator holding, GT score).
-- The Analyst wallet balances endpoint is the easiest way we found to value any wallet: `total_holdings` and
-  `total_value_usd` cover every token even when the page lists only the top 50, which lets a voice app say "1.49
-  billion dollars in 3,153 tokens" and then read the largest five.
-- Numbers arrive as strings, and `total_reserve_in_usd` can carry over a hundred decimal places; flags such as
-  `mint_authority` are "yes" / "no" / "unknown" strings rather than booleans. Typed numbers and booleans in the
-  schema would save every client a parsing layer.
-- Coin OHLC comes oldest first and onchain OHLCV newest first; one order (or an `order` parameter) would avoid bugs.
-- /coins/{id}/ohlc chooses granularity from `days` (30-minute candles for 1 day, 4-hour for 7 days), which suits a
-  five-second sound; documenting the exact candle counts per range would help.
-- The keyless public API rejects requests without a descriptive User-Agent and rate-limits after a handful of calls;
-  a clearer error body for both would save time during setup.
+Consistent numeric types and chronological ordering across OHLC and OHLCV responses would simplify parsing for audio charts and spoken token summaries.
 
-## X post draft (the submitter posts it from the X account linked to their Earn profile)
+## X post
 
-> Earshot: a Solana wallet companion you can use by ear, by touch and without colour.
->
-> Hear your balance. Hear the chart, or read it without red and green. Hear exactly what you're about to sign before
-> your wallet opens. Hear the money arrive.
->
-> Built for blind, low-vision and colour-blind crypto users, on Seeker Connect + MWA, with @coingecko_api data at its
-> core. @solanamobile @superteam
->
-> TODO: video link
+Meet Earshot: a Solana wallet companion built around speech, sound and touch. Hear your balance, explore audio charts and review devnet sends aloud.
+
+Built with @coingecko_api + @solanamobile for @superteam Long Tail.
+
+https://youtube.com/shorts/2gxCMiI_aCM
